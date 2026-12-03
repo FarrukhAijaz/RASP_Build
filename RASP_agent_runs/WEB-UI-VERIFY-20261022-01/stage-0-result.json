@@ -1,0 +1,11 @@
+{
+  "schemaVersion": "1.0.0",
+  "stage": 0,
+  "status": "PASSED",
+  "gate": "reports/stage0_initial_project_report.md",
+  "gateSha256": "82011037b09913393c167697ef71716376a8c217960ee9e83d41e1fb37556f1a",
+  "log": "/home/saijaz/Desktop/Agent/RASP_agent_runs/WEB-UI-VERIFY-20261022-01/stage-0-attempt-0.log",
+  "attempt": 0,
+  "correctionsApplied": [],
+  "rollback": false
+}

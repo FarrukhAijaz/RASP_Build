@@ -1,0 +1,24 @@
+[
+  {
+    "RequirementID": "REQ-DTC-002",
+    "Title": "Set IACCM_bDtcDrvrSelnInvld from VALID to INVALID",
+    "Description": "The iACC DTC Manager, while IACCM_bDtcDrvrSelnInvld is VALID(0), shall set IACCM_bDtcDrvrSelnInvld to INVALID (1)\nif ANY of the following conditions are met for >= 5 consecutive execution cycles:\nA. IP_stACCDrvrSelnSts == 2.\nB. IP_stIACC1DrvrSelnSts == 2.\nC. IP_stIACC2DrvrSelnSts == 2.\nD. IP_stISADrvrSeln == 2.\nE. IP_stCrsCtrlActv == 2.",
+    "Type": "diagnostic",
+    "Priority": "Medium",
+    "SafetyLevel": "",
+    "Source": "requirements/requirements.txt:L9-L29",
+    "Version": 1,
+    "Status": "Active"
+  },
+  {
+    "RequirementID": "REQ-DTC-003",
+    "Title": "Clear IACCM_bDtcDrvrSelnInvld from VALID to INVALID",
+    "Description": "The iACC DTC Manager, while IACCM_bDtcDrvrSelnInvld is INVALID(1), shall set IACCM_bDtcDrvrSelnInvld to VALID (0)\nif ALL of the following conditions are met:\nA. IP_stACCDrvrSelnSts != 2.\nB. IP_stIACC1DrvrSelnSts != 2.\nC. IP_stIACC2DrvrSelnSts != 2.\nD. IP_stISADrvrSeln != 2.\nE. IP_stCrsCtrlActv != 2.",
+    "Type": "diagnostic",
+    "Priority": "Medium",
+    "SafetyLevel": "",
+    "Source": "requirements/requirements.txt:L30-L51",
+    "Version": 1,
+    "Status": "Active"
+  }
+]

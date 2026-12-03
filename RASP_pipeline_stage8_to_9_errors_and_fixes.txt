@@ -1,0 +1,213 @@
+RASP PIPELINE BUILD LOG - STAGES 8 TO 9: PROBLEMS AND FIXES
+Covers Stage 8 (Excel test input validation) and Stage 9 (Simulink Test suite
+and harness creation), started 2026-10-20
+==========================================================================
+
+Continuation of RASP_pipeline_stage4_to_6_errors_and_fixes.txt (Stages 4-7).
+Kept outside the repo so it does not mix with the project's tracked history.
+Everything is run headlessly with `matlab -batch` (MATLAB R2024b).
+
+Status: Stage 8 is complete (commit 670927d). Stage 9 has not started; its
+section (7) is a template that is filled in as problems appear.
+
+
+1. STAGE 8 - NO TEST WORKBOOK EXISTED
+--------------------------------------------------------------------
+
+1.1 Stage 7 warned that tests/test_cases.xlsx was missing
+    Cause: the workbook is developer-supplied, and none was in the repo.
+    Fix: used the user's sample.xlsx (Simulink Test Excel scenario layout)
+    as the template. A Python script loaded it with openpyxl, kept the
+    styles and merged cells (only E1:I1), replaced the signals and data
+    rows, and saved tests/test_cases.xlsx.
+    Lesson: copy the sample's exact layout (8 header rows, data from row 9,
+    PortIndex stored as text, "Inherit: auto" type row) instead of
+    redrawing it; a re-created layout is the usual source of import errors.
+
+1.2 Script.md and the sample disagree on the format
+    Difficulty: Script.md recommends several sheets (TestCases, Requirements,
+    Inputs, ExpectedOutputs, Parameters, Timing, Mappings). The sample is a
+    single Scenario_<n> sheet with columns Test Line, Trace, Repeat, Notes.
+    Fix: the sample wins, because Stage 9 will import it with Simulink
+    Test. Test ID, requirement ID, test type and duration are carried in
+    existing columns (Trace, Repeat, Notes) and recorded as assumptions.
+
+1.3 The sample has no column for several required fields
+    Missing: requirement ID, test type, tolerance, duration.
+    Fix: Trace holds TC-<REQ-ID>-<NN> (requirement is parsed from it),
+    Notes is "<Type>: <description>", duration = Repeat x 0.01 s, and the
+    tolerance is 0 (all signals are integer/boolean). All are listed as
+    assumption warnings in the Stage 8 report.
+
+
+2. STAGE 8 - AUTHORING THE EXPECTED VALUES
+--------------------------------------------------------------------
+
+2.1 Guessing the model's timing would have made the expected values wrong
+    Risk: debounce of 5 cycles could mean the output rises on the 5th or
+    the 6th cycle.
+    Fix: simulated the AUTOSAR model on the workbook timeline (readcell,
+    then setExternalInput) and compared the output at the last cycle of
+    every line. Result: output rises on the 5th consecutive fault cycle and
+    falls immediately when all inputs are clear. 27 lines, 0 mismatches.
+    Lesson: write expected values from the requirements, then cross-check
+    them against the model; do not derive them from the model alone.
+
+
+3. STAGE 8 - MATLAB ERRORS IN THE VALIDATOR
+--------------------------------------------------------------------
+
+3.1 "Comparison between double and string is not supported"
+    Where: sum([findings.severity] == "error") when there were no findings.
+    Cause: [s.field] over an EMPTY struct array gives [] (double), not an
+    empty string array.
+    Fix: string({findings.severity}) == "error", which works for the empty
+    case. Same pattern used wherever a field list may be empty.
+
+3.2 Failed run crashed the output writer
+    Where: writeDatasetCsv on the deliberately broken workbook.
+    Cause: invalid cells never reach the dataset struct, so rows had
+    missing input fields (and an unknown signal name is not a valid field).
+    Fix: on a FAILED status the writer produces only the report and status
+    file, and deletes any dataset/mapping files left by an earlier run, so
+    a failed workbook can never leave a usable-looking dataset behind.
+
+3.3 Duplicate and empty error messages
+    Symptom: "Check '...' failed." with an empty location, next to the
+    real finding.
+    Cause: the recorder auto-failed a check when its flag was false, but
+    the specific failure had not been recorded yet.
+    Fix: check() now only registers the title; failures come only from the
+    specific fail() calls, which carry a sheet!cell location.
+
+3.4 Duration printed as 0.81000000000000028
+    Cause: floating-point sum of cycle x 0.01.
+    Fix: round durations and start times to 1e-6 s.
+
+3.5 Blank cells from readcell
+    Difficulty: empty cells come back as `missing` objects, and numeric
+    comparison against them errors.
+    Fix: read_test_workbook converts them to [], and the validator tests
+    cells with an isBlank helper.
+
+
+4. STAGE 8 - PROCESS NOTES
+--------------------------------------------------------------------
+
+4.1 Negative test is mandatory
+    A broken copy (duplicate ID, unknown requirement, unknown signal,
+    uint8 value 300, boolean value 2, Repeat 0, Notes without a type) was
+    run to prove each rule fires. The good workbook was then restored from
+    a backup and the outputs diffed against the earlier good run (identical).
+    The failed-run log was deleted before committing.
+
+4.2 Stage 7 re-run
+    After the workbook existed, Stage 7 was re-run so that
+    rasp.test.planned_tests passes: 22 of 22 checks pass (status stays
+    WARNING because of the four always-present assumption warnings).
+
+4.3 Model integrity
+    The validator hashes the model before and after reading it; git status
+    showed the .slx unchanged. The model is loaded with load_system and
+    closed with bdclose, never saved.
+
+
+5. STAGE 8 FINAL STATE
+--------------------------------------------------------------------
+
+Status WARNING (assumptions only): 24 checks pass, 0 fail.
+27 test lines, 81 cycles, 0.81 s; REQ-DTC-002 (16 tests), REQ-DTC-003 (11).
+Outputs: artifacts/stage8/ (report JSON, normalized dataset JSON/CSV,
+test-to-requirement mapping JSON/CSV, stage8_status.json) and
+reports/stage8_test_input_validation_report.md.
+Not committed on purpose: Script.md (user edit) and sample.xlsx (user file).
+
+
+6. LESSONS CARRIED INTO STAGE 9
+--------------------------------------------------------------------
+
+- Run MATLAB with absolute paths; run() from -batch changes the folder.
+- Only one of model/generated and model/autosar may be on the path.
+- The model needs requirements/ on the path to load.
+- Never save the AUTOSAR model; check its SHA-256 before and after.
+- Check git status after every MATLAB run (.slmx link sets can be dirtied).
+- slprj/ and *.slxc are ignored; logs/ are tracked, so delete failed-run logs.
+
+
+7. STAGE 9 - SIMULINK TEST SUITE AND HARNESS
+--------------------------------------------------------------------
+
+9.1 Harness creation and the model file
+    Concern: harness creation might modify the Stage 6 AUTOSAR model.
+    Finding: sltest.harness.create(..., 'HarnessPath', dir) saves the harness
+    as an EXTERNAL file (model/harnesses/DtcHarness.slx) and leaves the model
+    .slx byte-identical. Its side effect is a new
+    <model>_harnessInfo.xml in the model folder.
+    Fix: the runner hashes the model, .slmx and .sldd before/after (check
+    T9-0x) and the harnessInfo.xml is excluded from the hash and committed.
+
+9.2 Misleading "Failed to map inputs ... data types" error
+    Error: input mapping failed, and sltest.harness.load said the harness
+    file was not found on the path.
+    Cause: the external harness file was not on the MATLAB path. The
+    data-type message is a red herring.
+    Fix: add model folder, requirements/ and model/harnesses/ to the path
+    (Stage 10 must do the same).
+
+9.3 Paths removed unexpectedly
+    Cause: read_model_ports adds paths and removes them in its own
+    onCleanup, so paths added before the call disappeared.
+    Fix: add project paths AFTER calling read_model_ports.
+
+9.4 input.map("Mode", 3) fails
+    Cause: a string scalar is not accepted as the port name.
+    Fix: use a char vector: input.map('Mode', 3).
+
+9.5 "Input arguments ... colon operator" in loops
+    Cause: for x = objArray(:)' does not work on Test Manager objects
+    (TestSuite, TestCase, LinkSet).
+    Fix: use index loops.
+
+9.6 Test Manager cannot read the scenario-style workbook
+    Cause: its native Excel reader expects one sheet per signal with a
+    time column; the Script.md-style sheet is different.
+    Fix: Stage 9 converts the Stage 8 normalized dataset into a MAT file
+    (Simulink.SimulationData.Dataset of uint8 timeseries, mapped by port
+    order) - tests/test_data/Scenario_1_inputs.mat.
+
+9.7 Exact assertion at the last cycle
+    Design: the Excel scenario is one continuous timeline, so each test ID
+    becomes a case that replays the scenario up to its line
+    (OverrideStopTime = (end cycle - 1) * 0.01) and a custom criteria
+    callback compares double(sig.Data(end)) with the expected value (AbsTol
+    0) via yout.getElement('<output>').
+    Note: the dataset is INTERLEAVED by requirement (e.g. DTC-002-01..08 =
+    lines 1-8, DTC-003-01..03 = lines 9-11, DTC-002-09 = line 12 ...). Suites
+    are grouped per requirement, but stop times follow the line order.
+
+9.8 sltest result API
+    - sltest.testmanager.run returns a result set; call
+      getTestFileResults.getTestSuiteResults into a variable and index it.
+    - tc.Requirements is a struct array (description starts with the
+      requirement ID, doc = project_requirements.slreqx).
+    - Model .slmx is named <model>~mdl.slmx.
+
+9.9 Cross-stage break: Stage 5 workbook reader
+    Error: Stage 5 read tests/test_cases.xlsx sheet "TestCases", which does
+    not exist in the Scenario-format workbook.
+    Fix: check_traceability.m now reads artifacts/stage8/
+    normalized_test_dataset.json when present, so Stage 5 turns PASSED with
+    27 planned tests linked to REQ-DTC-002/003 (warning gone).
+
+9.10 Benign warnings
+    - codebeamer / SSL warnings on every start.
+    - "externally saved file DtcHarness.slx has been deleted" when the
+      harness is recreated on re-runs.
+
+Validation performed
+    - Full run of all 27 cases in Test Manager: 27/27 passed.
+    - Negative tests: flipping an expected value makes the case fail; a
+      wrong requirement ID or flipped assert is caught by verify_test_file
+      (T9-02, T9-06, T9-08).
+    - Re-running Stage 5/Stage 7 side effect: .slmx gets dirtied by a few
+      bytes; revert with git checkout and delete stray logs.

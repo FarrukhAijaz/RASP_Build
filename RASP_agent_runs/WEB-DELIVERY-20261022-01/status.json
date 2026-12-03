@@ -1,0 +1,8 @@
+{
+  "schemaVersion": "1.0.0",
+  "runId": "WEB-DELIVERY-20261022-01",
+  "status": "COMPLETED",
+  "stage": 13,
+  "reason": "Selected stages completed; results remain in isolated workspace",
+  "workspace": "/home/saijaz/Desktop/Agent/RASP_agent_runs/WEB-DELIVERY-20261022-01/workspace"
+}

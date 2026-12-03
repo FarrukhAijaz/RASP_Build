@@ -1,0 +1,5 @@
+{
+  "version": "0.1.0",
+  "note": "Automatic fixes the pipeline may apply without a human. An empty list means every Model Advisor finding is reported with a recommendation only.",
+  "approvedFixes": []
+}

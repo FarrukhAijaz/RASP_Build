@@ -1,0 +1,11 @@
+{
+  "schemaVersion": "1.0.0",
+  "stage": 6,
+  "status": "WARNING",
+  "gate": "artifacts/stage6/stage6_status.json",
+  "gateSha256": "c52077b9edced006faa9607a40bdacc5c2b581ceeb54ee8675d687f8225cacf7",
+  "log": "/home/saijaz/Desktop/Agent/RASP_agent_runs/AGENT-FULL-20261020-03/stage-6-attempt-0.log",
+  "attempt": 0,
+  "correctionsApplied": [],
+  "rollback": false
+}

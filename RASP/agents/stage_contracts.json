@@ -1,0 +1,20 @@
+{
+  "schemaVersion": "1.0.0",
+  "executionPolicy": {"defaultRetries": 0, "maximumRetries": 1, "timeoutSeconds": 1800, "matlabBackends": ["batch", "mcp"], "defaultMatlabBackend": "batch", "mcp": {"transport": "generic_evaluate_matlab_code", "dispatcher": "agents/runtime/rasp_execute_stage.m", "dedicatedSessionRequired": true, "uncertainRecovery": "verified_completion_receipt_only", "stage13Backend": "bash"}, "isolation": "local_git_clone_with_working_tree_overlay", "automaticCorrections": [], "approvalRequired": ["functional_logic", "requirement_interpretation", "timing", "numerical_algorithm", "autosar_interface", "safety", "calibration", "mil_sil_mismatch"]},
+  "stages": [
+    {"id": 0, "agent": "requirements", "entrypoint": "pipeline/stage0_project_initialization/validate_stage0.m", "kind": "matlab", "gate": "reports/stage0_initial_project_report.md", "gateKind": "report"},
+    {"id": 1, "agent": "requirements", "entrypoint": "pipeline/stage1_requirements_ingestion/ingest_requirements.m", "kind": "matlab", "gate": "reports/stage1_requirements_ingestion_report.md", "gateKind": "report"},
+    {"id": 2, "agent": "requirements", "entrypoint": "pipeline/stage2_requirements_management/create_update_requirements_set.m", "kind": "matlab", "gate": "reports/stage2_requirements_import_report.md", "gateKind": "report"},
+    {"id": 3, "agent": "requirements", "entrypoint": "pipeline/stage3_quality_and_change_analysis/analyze_requirements.m", "kind": "matlab", "gate": "reports/stage3_requirements_quality_report.md", "gateKind": "report"},
+    {"id": 4, "agent": "model-generation", "entrypoint": "pipeline/stage4_model_creation/generate_model.m", "kind": "matlab", "gate": "artifacts/stage4/stage4_status.json", "gateKind": "json"},
+    {"id": 5, "agent": "traceability", "entrypoint": "pipeline/stage5_traceability_validation/check_traceability.m", "kind": "matlab", "gate": "artifacts/stage5/traceability_status.json", "gateKind": "json"},
+    {"id": 6, "agent": "autosar", "entrypoint": "pipeline/stage6_autosar_configuration/configure_autosar.m", "kind": "matlab", "gate": "artifacts/stage6/stage6_status.json", "gateKind": "json"},
+    {"id": 7, "agent": "model-advisor", "entrypoint": "pipeline/stage7_model_advisor_checks/run_model_advisor_checks.m", "kind": "matlab", "gate": "artifacts/stage7/stage7_status.json", "gateKind": "json"},
+    {"id": 8, "agent": "test", "entrypoint": "pipeline/stage8_test_input_validation/run_test_input_validation.m", "kind": "matlab", "gate": "artifacts/stage8/stage8_status.json", "gateKind": "json"},
+    {"id": 9, "agent": "test", "entrypoint": "pipeline/stage9_test_suite_and_harness/run_test_suite_creation.m", "kind": "matlab", "gate": "artifacts/stage9/stage9_status.json", "gateKind": "json"},
+    {"id": 10, "agent": "mil", "entrypoint": "pipeline/stage10_model_in_the_loop_testing/run_mil_testing.m", "kind": "matlab", "gate": "artifacts/stage10/stage10_status.json", "gateKind": "json"},
+    {"id": 11, "agent": "code-generation", "entrypoint": "pipeline/stage11_autosar_c_code_generation/run_code_generation.m", "kind": "matlab", "gate": "artifacts/stage11/stage11_status.json", "gateKind": "json"},
+    {"id": 12, "agent": "sil", "entrypoint": "pipeline/stage12_software_in_the_loop_testing/run_sil_testing.m", "kind": "matlab", "gate": "artifacts/stage12/stage12_status.json", "gateKind": "json"},
+    {"id": 13, "agent": "reporting", "entrypoint": "pipeline/stage13_final_reporting_and_artifact_packaging/run_final_packaging.sh", "kind": "bash", "gate": "artifacts/stage13/stage13_status.json", "gateKind": "json"}
+  ]
+}

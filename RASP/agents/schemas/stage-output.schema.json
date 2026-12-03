@@ -1,0 +1,43 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "RASP read-only common stage output",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "runId", "stage", "stageId", "status", "errors", "warnings", "artifacts", "metrics", "nextStage", "execution", "evidence"],
+  "properties": {
+    "schemaVersion": {"const": "1.0.0"},
+    "runId": {"type": "string", "pattern": "^[A-Za-z0-9_-]{1,80}$"},
+    "stage": {"type": "string"},
+    "stageId": {"type": "integer", "minimum": 0, "maximum": 13},
+    "status": {"enum": ["PASSED", "WARNING", "FAILED", "NOT_EXECUTED", "INVALID_EVIDENCE"]},
+    "errors": {"type": "array", "items": {"type": "string"}},
+    "warnings": {"type": "array", "items": {"type": "string"}},
+    "information": {"type": "array", "items": {"type": "string"}},
+    "limitations": {"type": "array", "items": {"type": "string"}},
+    "artifacts": {"type": "array", "items": {"type": "string"}},
+    "metrics": {"type": "object"},
+    "nextStage": {"type": ["string", "null"]},
+    "execution": {
+      "type": "object", "additionalProperties": false,
+      "required": ["executed", "attempt", "rollback", "startedAt", "finishedAt"],
+      "properties": {
+        "executed": {"type": "boolean"},
+        "attempt": {"type": ["integer", "null"], "minimum": 0, "maximum": 1},
+        "rollback": {"type": ["boolean", "null"]},
+        "startedAt": {"type": ["string", "null"]},
+        "finishedAt": {"type": ["string", "null"]}
+      }
+    },
+    "evidence": {
+      "type": "object", "additionalProperties": false,
+      "required": ["gateStatus", "gateSha256", "resultGateSha256", "integrity", "diagnostics"],
+      "properties": {
+        "gateStatus": {"type": ["string", "null"]},
+        "gateSha256": {"type": ["string", "null"], "pattern": "^[a-f0-9]{64}$"},
+        "resultGateSha256": {"type": ["string", "null"], "pattern": "^[a-f0-9]{64}$"},
+        "integrity": {"enum": ["VERIFIED", "UNEXECUTED", "FAILED_EXECUTION", "INVALID"]},
+        "diagnostics": {"type": "array", "items": {"type": "string"}}
+      }
+    }
+  }
+}

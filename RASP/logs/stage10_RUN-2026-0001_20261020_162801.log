@@ -1,0 +1,7 @@
+2026-10-20 16:28:01 [INFO] Scope ALL: 27 of 27 tests selected. Complete regression suite.
+2026-10-20 16:28:30 [INFO] Model iacc_dtc_manager: mode=normal, solver=Fixed-step/FixedStepDiscrete, step=0.01, MATLAB 2024b.
+2026-10-20 16:28:31 [INFO] Running 27 test case(s) in Test Manager.
+2026-10-20 16:29:24 [INFO] Test Manager finished in 53 s: Passed.
+2026-10-20 16:29:24 [INFO] Results exported: tests/test_results/mil_results.mldatx
+2026-10-20 16:29:25 [INFO] Reference simulation: 81 cycles logged, stop event ReachedStopTime.
+2026-10-20 16:29:25 [INFO] Stage 10 status: WARNING

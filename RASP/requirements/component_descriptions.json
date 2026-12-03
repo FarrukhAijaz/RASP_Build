@@ -1,0 +1,6 @@
+{
+  "DescriptionID": "DESC-DTC-001",
+  "Title": "iACC DTC",
+  "Description": "The iACC DTC Manager component evaluates inputs from input processing (IP) to identify CAN communication timeouts and signal range failures. It produces output Diagnostic Trouble Codes (OP) during active iACC 1.0 and iACC 2.0 states.\nNote on Debounce Timing: Each subsystem computes its own debounce cycle time as: debounce_cycle_time} = max(message_receive_cycle_time,ISL_feature_execution_cycle_time)\nAll consecutive-cycle counters use this calculated value as their operational step.",
+  "Source": "requirements/requirements.txt:L1-L8"
+}

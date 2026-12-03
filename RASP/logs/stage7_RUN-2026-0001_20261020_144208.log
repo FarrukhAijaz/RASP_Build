@@ -1,0 +1,52 @@
+2026-10-20 14:42:10 [INFO] Building ARXML in a temporary folder to test reproducibility.
+2026-10-20 14:43:33 [INFO] Compiling iacc_dtc_manager to collect data types and sample times.
+2026-10-20 14:43:34 [INFO] Running 22 RASP checks with the Model Advisor.
+2026-10-20 14:43:44 [INFO] Model Advisor finished. 
+2026-10-20 14:43:45 [INFO] rasp.trace.links_complete [requirementsTraceability/mandatory]: PASS (Model Advisor: Passed)
+2026-10-20 14:43:45 [INFO] rasp.trace.links_complete: 37 requirement links validate against the Stage 4 manifest and the current requirements.
+2026-10-20 14:43:45 [INFO] rasp.trace.requirement_coverage [requirementsTraceability/mandatory]: PASS (Model Advisor: Passed)
+2026-10-20 14:43:45 [INFO] rasp.trace.requirement_coverage: All 2 active requirements are implemented and the manifest matches the requirements source hash.
+2026-10-20 14:43:45 [INFO] rasp.arch.structure_matches_manifest [modelArchitecture/mandatory]: PASS (Model Advisor: Passed)
+2026-10-20 14:43:45 [INFO] rasp.arch.structure_matches_manifest: All manifest elements resolve by SID and the model holds 58 blocks, all known to the manifest.
+2026-10-20 14:43:45 [INFO] rasp.arch.connectivity [modelArchitecture/mandatory]: PASS (Model Advisor: Passed)
+2026-10-20 14:43:45 [INFO] rasp.arch.connectivity: All ports of 58 blocks are connected.
+2026-10-20 14:43:45 [INFO] rasp.autosar.target_and_schema [autosarCompliance/mandatory]: PASS (Model Advisor: Passed)
+2026-10-20 14:43:45 [INFO] rasp.autosar.target_and_schema: Target autosar.tlc, schema R22-11 and a matching ARXML schema location.
+2026-10-20 14:43:45 [INFO] rasp.autosar.ports_runnables_match_spec [autosarCompliance/mandatory]: PASS (Model Advisor: Passed)
+2026-10-20 14:43:45 [INFO] rasp.autosar.ports_runnables_match_spec: 5 inports, 1 outports, both runnables and the 0.01 s timing event match the AUTOSAR specification.
+2026-10-20 14:43:45 [INFO] rasp.autosar.arxml_current [autosarCompliance/mandatory]: PASS (Model Advisor: Passed)
+2026-10-20 14:43:45 [INFO] rasp.autosar.arxml_current: 4 ARXML files and the model file match the Stage 6 manifest hashes.
+2026-10-20 14:43:45 [INFO] rasp.naming.signal_prefixes [namingConventions/warning]: PASS (Model Advisor: Passed)
+2026-10-20 14:43:45 [INFO] rasp.naming.signal_prefixes: All 8 interface and calibration names keep the upstream prefixes IP_, IACCM_.
+2026-10-20 14:43:45 [INFO] rasp.naming.identifiers [namingConventions/warning]: PASS (Model Advisor: Passed)
+2026-10-20 14:43:45 [INFO] rasp.naming.identifiers: 13 port, subsystem, chart and state names are valid identifiers.
+2026-10-20 14:43:45 [INFO] rasp.naming.project_names [namingConventions/warning]: PASS (Model Advisor: Passed)
+2026-10-20 14:43:45 [INFO] rasp.naming.project_names: 7 project, model and ARXML file names follow the snake_case convention.
+2026-10-20 14:43:45 [INFO] rasp.types.interface_and_parameter_types [dataTypes/mandatory]: PASS (Model Advisor: Passed)
+2026-10-20 14:43:45 [INFO] rasp.types.interface_and_parameter_types: 6 ports and 2 calibration parameters have the specified data types.
+2026-10-20 14:43:45 [INFO] rasp.types.no_floating_point [dataTypes/mandatory]: PASS (Model Advisor: Passed)
+2026-10-20 14:43:45 [INFO] rasp.types.no_floating_point: No signal of 58 blocks uses double or single.
+2026-10-20 14:43:45 [INFO] rasp.timing.fixed_step_discrete [sampleTimesAndTiming/mandatory]: PASS (Model Advisor: Passed)
+2026-10-20 14:43:45 [INFO] rasp.timing.fixed_step_discrete: Fixed-step discrete solver with a 0.01 s base step and continuous time off.
+2026-10-20 14:43:45 [INFO] rasp.timing.sample_times_consistent [sampleTimesAndTiming/mandatory]: PASS (Model Advisor: Passed)
+2026-10-20 14:43:45 [INFO] rasp.timing.sample_times_consistent: Every block runs at the 0.01 s base rate or is constant.
+2026-10-20 14:43:45 [INFO] rasp.stateflow.chart_completeness [stateflowRules/warning]: PASS (Model Advisor: Passed)
+2026-10-20 14:43:45 [INFO] rasp.stateflow.chart_completeness: 1 chart(s): each has a default transition, labelled transitions, and reachable states with exits.
+2026-10-20 14:43:45 [INFO] rasp.stateflow.requirement_ids [stateflowRules/warning]: PASS (Model Advisor: Passed)
+2026-10-20 14:43:45 [INFO] rasp.stateflow.requirement_ids: All 4 chart states and transitions carry active requirement IDs.
+2026-10-20 14:43:45 [INFO] rasp.codegen.model_configuration [codeGenerationCompatibility/mandatory]: PASS (Model Advisor: Passed)
+2026-10-20 14:43:45 [INFO] rasp.codegen.model_configuration: Model configuration is complete for AUTOSAR code generation and autosar.api.validateModel reports no errors.
+2026-10-20 14:43:45 [INFO] rasp.codegen.build_reproduces_arxml [codeGenerationCompatibility/mandatory]: PASS (Model Advisor: Passed)
+2026-10-20 14:43:45 [INFO] rasp.codegen.build_reproduces_arxml: A fresh build reproduces all 4 Stage 6 ARXML files (ignoring the generation time and element UUIDs).
+2026-10-20 14:43:45 [INFO] rasp.test.interface_testable [testReadiness/mandatory]: PASS (Model Advisor: Passed)
+2026-10-20 14:43:45 [INFO] rasp.test.interface_testable: All root ports are scalar integer or boolean signals and all calibration parameters are available for tests.
+2026-10-20 14:43:45 [INFO] rasp.test.planned_tests [testReadiness/mandatory]: PASS (Model Advisor: Passed)
+2026-10-20 14:43:45 [INFO] rasp.test.planned_tests: The test workbook tests/test_cases.xlsx exists; Stage 8 validates its content.
+2026-10-20 14:43:45 [INFO] rasp.safety.prohibited_constructs [safetyAndProjectRules/mandatory]: PASS (Model Advisor: Passed)
+2026-10-20 14:43:45 [INFO] rasp.safety.prohibited_constructs: None of 58 blocks is prohibited or unsafe, all delays have initial conditions and integer arithmetic saturates.
+2026-10-20 14:43:45 [INFO] rasp.safety.provenance [safetyAndProjectRules/mandatory]: PASS (Model Advisor: Passed)
+2026-10-20 14:43:45 [INFO] rasp.safety.provenance: Requirements, Stage 4 model, Stage 5 links and Stage 6 AUTOSAR copy form an unbroken, hash-verified chain.
+2026-10-20 14:43:45 [WARNING] Assumption: Floating-point data types (double, single) are prohibited for this component because the interface and calibration values are integer or boolean.
+2026-10-20 14:43:45 [WARNING] Assumption: A missing tests/test_cases.xlsx is a warning here; the workbook is supplied and validated before Stage 8.
+2026-10-20 14:43:45 [WARNING] Assumption: No automatic fix is approved (checks/model_advisor/approved_fixes.json is empty), so findings are reported with recommendations only.
+2026-10-20 14:43:45 [WARNING] Assumption: Signal and calibration names must start with the upstream prefixes IP_ or IACCM_ (pipeline_config.json signalPrefixPolicy).

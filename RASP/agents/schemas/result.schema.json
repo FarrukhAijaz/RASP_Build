@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "RASP specialist execution result",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "stage", "status", "log", "attempt", "rollback", "correctionsApplied"],
+  "properties": {
+    "schemaVersion": {"const": "1.0.0"},
+    "stage": {"type": "integer", "minimum": 0, "maximum": 13},
+    "status": {"enum": ["PASSED", "WARNING", "FAILED"]},
+    "log": {"type": "string"},
+    "attempt": {"type": "integer", "minimum": 0, "maximum": 1},
+    "rollback": {"type": "boolean"},
+    "correctionsApplied": {"type": "array", "maxItems": 0},
+    "gate": {"type": "string"},
+    "gateSha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "exitCode": {"type": "integer"},
+    "reason": {"type": "string"}
+  },
+  "allOf": [{"if": {"properties": {"status": {"enum": ["PASSED", "WARNING"]}}}, "then": {"required": ["gate", "gateSha256"]}, "else": {"required": ["exitCode", "reason"]}}]
+}

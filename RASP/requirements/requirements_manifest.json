@@ -1,0 +1,11 @@
+{
+  "generatedAt": "2026-10-15T15:47:23",
+  "sourceRelPath": "requirements/requirements.txt",
+  "sourceHash": "60f91f5688754766fb914137de10d25f5679b24f4e2c7c6237137cca16f9512b",
+  "sourceHashAlgorithm": "SHA-256",
+  "sourceRevision": "47afecf2a2dba51302a014d776c1ecafd8ac8087",
+  "parserVersion": "1.0.0",
+  "blocksParsed": 3,
+  "requirementCount": 2,
+  "excludedDescriptionCount": 1
+}

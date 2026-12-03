@@ -1,0 +1,37 @@
+RASP pipeline - Stage 10 (Model-in-the-Loop Testing) errors and fixes
+=====================================================================
+
+1. TestCaseResult.ErrorMessages / LogMessages are structs, not string arrays
+   Symptom: string(cr.ErrorMessages(:)) crashed while collecting results.
+   Fix: flattenMessages() reads the TestCase text and the Simulation struct array.
+
+2. getOutputRuns returns an empty Run array
+   Symptom: actual output values cannot be read back from Test Manager results.
+   Fix: run_reference_simulation.m simulates the whole scenario once with
+   Simulink.SimulationInput (LoadExternalInput, dataset-format yout) and reads the actual
+   value at each test line's end cycle. Pass/fail still comes from Test Manager; the
+   reference must agree (checks M10-04, M10-05).
+
+3. Empty struct arrays and operators
+   Symptom: [x.field] == "text" fails with "Comparison between double and string" when the
+   array is empty ([] is double).
+   Fix: wrap in string([...]) in evaluate_mil_results.m, run_mil_testing.m and
+   write_stage10_outputs.m.
+
+4. jsonencode fails on Test Manager durations
+   Symptom: "In class 'duration', no get method is defined for dependent property 'Format'".
+   Fix: toSeconds() converts duration objects to numbers.
+
+5. Pass contradicted by the reference simulation was invisible in the report
+   Found in a negative test (expected value flipped in the dataset): Test Manager still said
+   Passed (its criteria come from the saved test file), M10-04/M10-05 failed, but the
+   requirement stayed Verified and Failed-Test Diagnostics were empty.
+   Fix: such a result is re-labelled Failed with an explanatory diagnostic.
+
+6. Disabling unselected tests
+   The saved test file is never modified. SimulationMode=Normal and Enabled are set in memory
+   only; the file hash is checked before and after (M10-09).
+
+Timing: 27 cases run in about 55 s in Test Manager; the first case includes model compile (~34 s).
+Negative tests done: AFFECTED scope with nothing impacted (27 NOT_SELECTED, status WARNING)
+and a flipped expected value (status FAILED, requirement Failed).

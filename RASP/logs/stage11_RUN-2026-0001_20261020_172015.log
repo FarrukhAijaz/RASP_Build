@@ -1,0 +1,6 @@
+2026-10-20 17:20:16 [INFO] Generating code for model/autosar/iacc_dtc_manager_v0.1.0_60f91f56/iacc_dtc_manager.slx into generated_code/iacc_dtc_manager_v0.1.0_60f91f56
+2026-10-20 17:21:39 [INFO] slbuild finished in 83 s
+2026-10-20 17:21:40 [INFO] Compiled 2 file(s); clang-tidy findings: 0
+2026-10-20 17:21:40 [WARNING] C11-07 Polyspace: Polyspace Bug Finder is not licensed; gcc strict warnings and clang-tidy (clang-analyzer, bugprone, cert) were used instead.
+2026-10-20 17:21:40 [INFO] Stage 11 status: WARNING
+2026-10-20 17:21:40 [INFO] Wrote artifacts/stage11/stage11_status.json, reports/stage11_code_generation_report.md, logs/stage11_RUN-2026-0001_20261020_172015.log, generated_code/iacc_dtc_manager_v0.1.0_60f91f56/code_generation_manifest.json

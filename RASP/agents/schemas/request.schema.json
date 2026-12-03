@@ -1,0 +1,47 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "RASP stage execution request",
+  "type": "object",
+  "required": ["schemaVersion", "runId", "startStage", "endStage"],
+  "additionalProperties": false,
+  "properties": {
+    "schemaVersion": {"const": "1.0.0"},
+    "runId": {"type": "string", "pattern": "^[A-Za-z0-9_-]+$", "maxLength": 80},
+    "startStage": {"type": "integer", "minimum": 0, "maximum": 13},
+    "endStage": {"type": "integer", "minimum": 0, "maximum": 13},
+    "retries": {"type": "integer", "minimum": 0, "maximum": 1},
+    "backend": {"enum": ["batch", "mcp"], "default": "batch"},
+    "sessionId": {"type": "string", "pattern": "^[A-Za-z0-9_-]{1,80}$"},
+    "executionBinding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["planId", "planFingerprint", "baselineRunId", "release", "sourceManifestSha256", "bindingSha256", "impactBaselineSha256", "comparisonBaselineAvailable", "freshImpactAvailable", "baselineProvisioning"],
+      "properties": {
+        "planId": {"type": "string", "minLength": 1},
+        "planFingerprint": {"$ref": "#/$defs/sha256"},
+        "baselineRunId": {"type": "string", "pattern": "^[A-Za-z0-9_-]+$", "maxLength": 80},
+        "release": {"type": "boolean"},
+        "sourceManifestSha256": {"$ref": "#/$defs/sha256"},
+        "bindingSha256": {"$ref": "#/$defs/sha256"},
+        "impactBaselineSha256": {"anyOf": [{"$ref": "#/$defs/sha256"}, {"type": "null"}]},
+        "comparisonBaselineAvailable": {"type": "boolean"},
+        "freshImpactAvailable": {"const": false},
+        "baselineProvisioning": {
+          "anyOf": [
+            {"type": "null"},
+            {"type": "object", "additionalProperties": false,
+             "required": ["path", "sha256", "originalSha256", "verified"],
+             "properties": {
+               "path": {"const": "requirements/requirements_baseline.json"},
+               "sha256": {"$ref": "#/$defs/sha256"},
+               "originalSha256": {"anyOf": [{"$ref": "#/$defs/sha256"}, {"type": "null"}]},
+               "verified": {"const": true}
+             }}
+          ]
+        }
+      }
+    }
+  },
+  "allOf": [{"if": {"required": ["executionBinding"]}, "then": {"required": ["retries"], "properties": {"startStage": {"const": 0}, "endStage": {"const": 13}, "retries": {"const": 0}}}}, {"if": {"required": ["backend"], "properties": {"backend": {"const": "mcp"}}}, "then": {"required": ["sessionId"]}}],
+  "$defs": {"sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"}}
+}

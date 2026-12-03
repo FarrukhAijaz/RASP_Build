@@ -1,0 +1,8 @@
+{
+  "schemaVersion": "1.0.0",
+  "runId": "AGENT-FULL-20261020-02",
+  "status": "RUNNING",
+  "stage": 1,
+  "reason": "Attempt 0",
+  "workspace": "/home/saijaz/Desktop/Agent/RASP_agent_runs/AGENT-FULL-20261020-02/workspace"
+}

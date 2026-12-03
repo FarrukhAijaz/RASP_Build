@@ -1,0 +1,80 @@
+{
+  "schemaVersion": "1.0.0",
+  "runId": "APPROVED-FULL-20261104-01",
+  "planFingerprint": "ba97692b7a59a4eda70ad853ee240f5842c77de7f91df36bd16a712b0b2249a7",
+  "bindingSha256": "46d835e9ee37a920070f05817b40188ce82d06705b900c82414568633c63283d",
+  "impactBaselineSha256": "813c2707047c7c929c29ac1dcb8c94bf0eab954dc669ab199b2785b3b9c369d0",
+  "freshArtifacts": [
+    "requirements/requirements_manifest.json",
+    "requirements/requirements.json",
+    "requirements/impact_analysis.json"
+  ],
+  "artifactDigests": {
+    "requirements/requirements_manifest.json": "6a3c7199d51947749ee39edb523eba36a472c9a695afcead29ef9ff154fbfce9",
+    "requirements/requirements.json": "6f7510a3fbdfaab47c5495b7c735461b07a1dd4b0981e2e22de928065f568ee9",
+    "requirements/impact_analysis.json": "8a370aaa3ac17e57fafe085bf7287895833b984873d54d50527490c3782af50a",
+    "requirements/requirements_baseline.json": "bbb6f2efc93851fce3cec9c06080d46ae2c2d1cc4280ee789903fbd32fe4ed2e"
+  },
+  "stages": [
+    {
+      "stage": 0,
+      "result": {
+        "schemaVersion": "1.0.0",
+        "stage": 0,
+        "status": "PASSED",
+        "gate": "reports/stage0_initial_project_report.md",
+        "gateSha256": "8186b091cfa1ee3a37877f04ccc579a48f7e3fc4bc431523e26cecdeb943ef9e",
+        "log": "/home/saijaz/Desktop/Agent/RASP_agent_runs/APPROVED-FULL-20261104-01/stage-0-attempt-0.log",
+        "attempt": 0,
+        "correctionsApplied": [],
+        "rollback": false
+      },
+      "gateSha256": "8186b091cfa1ee3a37877f04ccc579a48f7e3fc4bc431523e26cecdeb943ef9e"
+    },
+    {
+      "stage": 1,
+      "result": {
+        "schemaVersion": "1.0.0",
+        "stage": 1,
+        "status": "PASSED",
+        "gate": "reports/stage1_requirements_ingestion_report.md",
+        "gateSha256": "d19cdadf9002ef4ce80ac77c2496f4911e17b2bb432b5fd2184105c1616472e3",
+        "log": "/home/saijaz/Desktop/Agent/RASP_agent_runs/APPROVED-FULL-20261104-01/stage-1-attempt-0.log",
+        "attempt": 0,
+        "correctionsApplied": [],
+        "rollback": false
+      },
+      "gateSha256": "d19cdadf9002ef4ce80ac77c2496f4911e17b2bb432b5fd2184105c1616472e3"
+    },
+    {
+      "stage": 2,
+      "result": {
+        "schemaVersion": "1.0.0",
+        "stage": 2,
+        "status": "PASSED",
+        "gate": "reports/stage2_requirements_import_report.md",
+        "gateSha256": "e0aacf873012d01857e4cf40f23f91445f6e0b345288326365c3f1e841099bf0",
+        "log": "/home/saijaz/Desktop/Agent/RASP_agent_runs/APPROVED-FULL-20261104-01/stage-2-attempt-0.log",
+        "attempt": 0,
+        "correctionsApplied": [],
+        "rollback": false
+      },
+      "gateSha256": "e0aacf873012d01857e4cf40f23f91445f6e0b345288326365c3f1e841099bf0"
+    },
+    {
+      "stage": 3,
+      "result": {
+        "schemaVersion": "1.0.0",
+        "stage": 3,
+        "status": "PASSED",
+        "gate": "reports/stage3_requirements_quality_report.md",
+        "gateSha256": "9537f8217b04c43cfae0029e76eb77593a4a1cbbf77eb0700609e0bf08bdadec",
+        "log": "/home/saijaz/Desktop/Agent/RASP_agent_runs/APPROVED-FULL-20261104-01/stage-3-attempt-0.log",
+        "attempt": 0,
+        "correctionsApplied": [],
+        "rollback": false
+      },
+      "gateSha256": "9537f8217b04c43cfae0029e76eb77593a4a1cbbf77eb0700609e0bf08bdadec"
+    }
+  ]
+}

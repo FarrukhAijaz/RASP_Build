@@ -1,0 +1,15 @@
+Running stage 0 (pipeline/stage0_project_initialization/validate_stage0.m); log: /home/saijaz/Desktop/Agent/RASP_agent_runs/APPROVED-FULL-20261104-01/stage-0-attempt-0.log
+Running stage 1 (pipeline/stage1_requirements_ingestion/ingest_requirements.m); log: /home/saijaz/Desktop/Agent/RASP_agent_runs/APPROVED-FULL-20261104-01/stage-1-attempt-0.log
+Running stage 2 (pipeline/stage2_requirements_management/create_update_requirements_set.m); log: /home/saijaz/Desktop/Agent/RASP_agent_runs/APPROVED-FULL-20261104-01/stage-2-attempt-0.log
+Running stage 3 (pipeline/stage3_quality_and_change_analysis/analyze_requirements.m); log: /home/saijaz/Desktop/Agent/RASP_agent_runs/APPROVED-FULL-20261104-01/stage-3-attempt-0.log
+Running stage 4 (pipeline/stage4_model_creation/generate_model.m); log: /home/saijaz/Desktop/Agent/RASP_agent_runs/APPROVED-FULL-20261104-01/stage-4-attempt-0.log
+Running stage 5 (pipeline/stage5_traceability_validation/check_traceability.m); log: /home/saijaz/Desktop/Agent/RASP_agent_runs/APPROVED-FULL-20261104-01/stage-5-attempt-0.log
+Running stage 6 (pipeline/stage6_autosar_configuration/configure_autosar.m); log: /home/saijaz/Desktop/Agent/RASP_agent_runs/APPROVED-FULL-20261104-01/stage-6-attempt-0.log
+Running stage 7 (pipeline/stage7_model_advisor_checks/run_model_advisor_checks.m); log: /home/saijaz/Desktop/Agent/RASP_agent_runs/APPROVED-FULL-20261104-01/stage-7-attempt-0.log
+Running stage 8 (pipeline/stage8_test_input_validation/run_test_input_validation.m); log: /home/saijaz/Desktop/Agent/RASP_agent_runs/APPROVED-FULL-20261104-01/stage-8-attempt-0.log
+Running stage 9 (pipeline/stage9_test_suite_and_harness/run_test_suite_creation.m); log: /home/saijaz/Desktop/Agent/RASP_agent_runs/APPROVED-FULL-20261104-01/stage-9-attempt-0.log
+Running stage 10 (pipeline/stage10_model_in_the_loop_testing/run_mil_testing.m); log: /home/saijaz/Desktop/Agent/RASP_agent_runs/APPROVED-FULL-20261104-01/stage-10-attempt-0.log
+Running stage 11 (pipeline/stage11_autosar_c_code_generation/run_code_generation.m); log: /home/saijaz/Desktop/Agent/RASP_agent_runs/APPROVED-FULL-20261104-01/stage-11-attempt-0.log
+Running stage 12 (pipeline/stage12_software_in_the_loop_testing/run_sil_testing.m); log: /home/saijaz/Desktop/Agent/RASP_agent_runs/APPROVED-FULL-20261104-01/stage-12-attempt-0.log
+Running stage 13 (pipeline/stage13_final_reporting_and_artifact_packaging/run_final_packaging.sh); log: /home/saijaz/Desktop/Agent/RASP_agent_runs/APPROVED-FULL-20261104-01/stage-13-attempt-0.log
+Completed: /home/saijaz/Desktop/Agent/RASP_agent_runs/APPROVED-FULL-20261104-01/status.json

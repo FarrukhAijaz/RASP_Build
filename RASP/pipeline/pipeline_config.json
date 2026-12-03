@@ -1,0 +1,90 @@
+{
+  "schemaVersion": "1.0.0",
+  "project": {
+    "name": "RASP",
+    "description": "Requirements-to-AUTOSAR Simulink Pipeline",
+    "repositoryLocation": ".",
+    "specification": "Script.md"
+  },
+  "release": {
+    "matlabRelease": "R2024b",
+    "simulinkRelease": "R2024b",
+    "matlabRoot": "/usr/local/MATLAB/R2024b"
+  },
+  "namingConventions": {
+    "requirementId": {
+      "pattern": "REQ-<SYSTEM>-<NNN>",
+      "example": "REQ-DTC-001",
+      "systemTag": "DTC"
+    },
+    "testId": {
+      "pattern": "TC-<REQ-ID>-<NN>",
+      "example": "TC-REQ-DTC-001-01"
+    },
+    "runId": {
+      "pattern": "RUN-<yyyy>-<NNNN>",
+      "example": "RUN-2026-0001"
+    },
+    "signalPrefixPolicy": "Preserve upstream signal/variable prefixes exactly as provided by source requirements (e.g. IACCM_, IP_); do not rename interface signals.",
+    "fileNaming": "snake_case for generated files and folders; PascalCase reserved for MATLAB class/object names only."
+  },
+  "logging": {
+    "logFilePattern": "logs/<stage>_<runId>_<yyyyMMdd_HHmmss>.log",
+    "levels": [
+      "INFO",
+      "WARNING",
+      "ERROR"
+    ]
+  },
+  "artifacts": {
+    "artifactPathPattern": "artifacts/<runId>/<stage>/...",
+    "checksumAlgorithm": "SHA-256"
+  },
+  "modelTemplate": {
+    "version": "v0.1.0",
+    "status": "approved",
+    "file": "model/template/rasp_model_template_v0_1_0.slx",
+    "author": "pipeline/stage4_model_creation/build_template.m",
+    "note": "Authored in Stage 4. Models are generated from model/spec/model_spec.json into model/generated/<model>_v<specVersion>_<sourceHash8>/. The generated folder must be on the MATLAB path (addpath) before loading, because the data dictionary is resolved through the path."
+  },
+  "autosar": {
+    "platform": "Classic",
+    "schemaVersion": "R22-11",
+    "specFile": "autosar/mappings/autosar_spec.json",
+    "specVersion": "0.1.0",
+    "modelFolder": "model/autosar",
+    "arxmlFolder": "autosar/arxml/stage6"
+  },
+  "requirementsSources": {
+    "primary": "requirements/requirements.txt",
+    "format": "text",
+    "note": "Pilot Stage 1 input (iACC DTC Manager sample). Codebeamer / Simulink-integration add-ons are intentionally not used by this pipeline."
+  },
+  "checkPolicy": {
+    "gate": {
+      "passed": "continue",
+      "warning": "record_and_continue",
+      "error": "stop",
+      "failedMandatoryCheck": "stop",
+      "missingTraceability": "stop",
+      "failedMandatoryTest": "stop",
+      "agentRecommendation": "do_not_auto_apply_unless_approved_rule"
+    },
+    "checkGroups": {
+      "requirementsTraceability": "mandatory",
+      "modelArchitecture": "mandatory",
+      "autosarCompliance": "mandatory",
+      "namingConventions": "warning",
+      "dataTypes": "mandatory",
+      "sampleTimesAndTiming": "mandatory",
+      "stateflowRules": "warning",
+      "codeGenerationCompatibility": "mandatory",
+      "testReadiness": "mandatory",
+      "safetyAndProjectRules": "mandatory"
+    }
+  },
+  "stageConvention": {
+    "scriptsFolderPattern": "pipeline/stage<N>_<name>/",
+    "sharedConfig": "pipeline/pipeline_config.json"
+  }
+}

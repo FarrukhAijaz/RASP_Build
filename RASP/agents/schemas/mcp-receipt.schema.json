@@ -1,0 +1,27 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "RASP quiescent MATLAB MCP completion receipt",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["requestId", "requestSha256", "runId", "stage", "attempt", "sessionId", "entrypointSha256", "matlabPid", "startedAt", "status", "completedAt", "exitCode", "claimSha256", "gateSha256"],
+  "properties": {
+    "requestId": {"type": "string", "format": "uuid"},
+    "requestSha256": {"$ref": "#/$defs/sha256"},
+    "runId": {"$ref": "#/$defs/identity"},
+    "sessionId": {"$ref": "#/$defs/identity"},
+    "stage": {"type": "integer", "minimum": 0, "maximum": 12},
+    "attempt": {"type": "integer", "minimum": 0, "maximum": 1},
+    "entrypointSha256": {"$ref": "#/$defs/sha256"},
+    "matlabPid": {"type": "integer", "minimum": 1},
+    "startedAt": {"type": "integer", "minimum": 0},
+    "status": {"const": "COMPLETED"},
+    "completedAt": {"type": "integer", "minimum": 0},
+    "exitCode": {"type": "integer", "minimum": 0, "maximum": 255},
+    "claimSha256": {"$ref": "#/$defs/sha256"},
+    "gateSha256": {"anyOf": [{"$ref": "#/$defs/sha256"}, {"type": "null"}]}
+  },
+  "$defs": {
+    "identity": {"type": "string", "pattern": "^[A-Za-z0-9_-]{1,80}$"},
+    "sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"}
+  }
+}

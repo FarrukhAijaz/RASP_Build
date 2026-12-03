@@ -1,0 +1,11 @@
+{
+  "schemaVersion": "1.0.0",
+  "stage": 5,
+  "status": "PASSED",
+  "gate": "artifacts/stage5/traceability_status.json",
+  "gateSha256": "2e32a1cb1dcc16b6bfa11bdc07c6799ff1fb97867b1106bf997b53f95ea3e562",
+  "log": "/home/saijaz/Desktop/Agent/RASP_agent_runs/APPROVED-FULL-20261104-01/stage-5-attempt-0.log",
+  "attempt": 0,
+  "correctionsApplied": [],
+  "rollback": false
+}

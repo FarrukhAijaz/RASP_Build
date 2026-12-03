@@ -1,0 +1,51 @@
+iACC DTC
+
+Created on H84X System Engineering
+The iACC DTC Manager component evaluates inputs from input processing (IP) to identify CAN communication timeouts and signal range failures. It produces output Diagnostic Trouble Codes (OP) during active iACC 1.0 and iACC 2.0 states.
+Note on Debounce Timing: Each subsystem computes its own debounce cycle time as: debounce_cycle_time} = max(message_receive_cycle_time,ISL_feature_execution_cycle_time)
+
+All consecutive-cycle counters use this calculated value as their operational step.
+
+ Set IACCM_bDtcDrvrSelnInvld from VALID to INVALID
+
+Created on H84X System Engineering
+The iACC DTC Manager, while IACCM_bDtcDrvrSelnInvld is VALID(0), shall set IACCM_bDtcDrvrSelnInvld to INVALID (1)
+if ANY of the following conditions are met for >= 5 consecutive execution cycles:
+
+
+A. IP_stACCDrvrSelnSts == 2.
+
+
+B. IP_stIACC1DrvrSelnSts == 2.
+
+
+C. IP_stIACC2DrvrSelnSts == 2.
+
+
+D. IP_stISADrvrSeln == 2.
+
+
+E. IP_stCrsCtrlActv == 2.
+
+ Clear IACCM_bDtcDrvrSelnInvld from VALID to INVALID
+
+»
+«
+Created on H84X System Engineering
+The iACC DTC Manager, while IACCM_bDtcDrvrSelnInvld is INVALID(1), shall set IACCM_bDtcDrvrSelnInvld to VALID (0)
+if ALL of the following conditions are met:
+
+
+A. IP_stACCDrvrSelnSts != 2.
+
+
+B. IP_stIACC1DrvrSelnSts != 2.
+
+
+C. IP_stIACC2DrvrSelnSts != 2.
+
+
+D. IP_stISADrvrSeln != 2.
+
+
+E. IP_stCrsCtrlActv != 2.

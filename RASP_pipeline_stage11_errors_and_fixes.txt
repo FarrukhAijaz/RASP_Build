@@ -1,0 +1,57 @@
+RASP pipeline - Stage 11 (AUTOSAR C Code Generation): errors and fixes
+======================================================================
+
+1. struct() with a cell value created a struct array
+   Cause: struct('overrides', cellArray) expands the cell into a struct array.
+   Fix:   wrap the cell: struct('overrides', {cellArray}).
+
+2. Runner crashed on missing fields in the initial result struct
+   Fix:   declare every gen field up front in the runner's initial struct.
+
+3. File name + extension gave a number
+   Cause: char + char is arithmetic in MATLAB.
+   Fix:   string(name) + string(ext).
+
+4. "Unable to locate Requirement Set" warning during generation
+   Cause: generation runs on a temp copy of the model folder; the requirements folder was not on the path,
+          so ReqsInCode could not resolve requirement links.
+   Fix:   generate_autosar_code takes an extraPaths argument and adds the requirements folder.
+
+5. "[s.severity] == ..." failed on empty arrays
+   Fix:   string([s.severity]) == ... so empty results compare cleanly.
+
+6. gcc could not find Platform_Types.h / Std_Types.h / Compiler.h
+   Cause: the AUTOSAR target does not generate BSW headers; they ship with AUTOSAR Blockset.
+   Fix:   add matlabroot/toolbox/coder/autosar/rte/lst and .../rte to include paths. lst/Platform_Types.h is
+          stdint based and compiles; rtwtypes/Platform_Types.h needs rtwtypes.h and fails.
+          The RTE stub (Rte_*.h/.c) is kept in the package as rte_stub/ for Stage 12 SIL.
+
+7. gcc / clang-tidy crashed or misbehaved when started from MATLAB
+   Cause: MATLAB sets LD_LIBRARY_PATH / LD_PRELOAD with its own libraries.
+   Fix:   run system tools through "env -u LD_LIBRARY_PATH -u LD_PRELOAD".
+
+8. C11-04 failed: schema location does not match R22-11
+   Cause: xsi:schemaLocation holds an XSD file id ("http://autosar.org/schema/r4.0 AUTOSAR_00051.xsd"),
+          not the release name. The release is set by the AutosarSchemaVersion model parameter (checked in C11-01).
+   Fix:   require an AUTOSAR_nnnnn.xsd location and equality with the Stage 6 ARXML schema location (C11-05).
+
+9. Package folder named iacc_dtc_manager_v0.1 instead of ..._v0.1.0_60f91f56
+   Cause: fileparts treats ".0_60f91f56" as a file extension of the folder name.
+   Fix:   rebuild the name from [~, base, ext] = fileparts(modelFolder).
+
+10. Polyspace Bug Finder not licensed
+    Handling: gcc strict warnings (-Wall -Wextra -Wpedantic -Wconversion -Wshadow -Wundef -Wcast-qual) and
+              clang-tidy (clang-analyzer, bugprone, cert) substitute; check C11-07 reports a WARNING, not an error.
+              Result on the generated code: 0 gcc warnings, 0 findings.
+
+11. Generated files change every run
+    Cause: timestamps, UUIDs and model checksum inside C/ARXML files.
+    Handling: ARXML is compared with Stage 6 by structure (read_arxml_summary), not by hash.
+
+12. Coder report is ~7 MB (480 files)
+    Handling: committed as plain files. Consider Git LFS or excluding coder_report/lib if repo size matters.
+
+Negative test: Stage 10 status set to FAILED -> Stage 11 FAILED, nextStage empty, no generation. Reverted afterwards.
+
+Result: Stage 11 WARNING (0 errors; Polyspace missing plus 6 assumptions), 10 checks, 2/2 requirements traced into code.
+Next: Stage 12 - Software-in-the-Loop testing against the generated code.

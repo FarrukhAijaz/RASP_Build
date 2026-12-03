@@ -1,0 +1,17 @@
+{
+  "runId": "APPROVED-FULL-20261103-01",
+  "mode": "run",
+  "workerStatus": "SUCCEEDED",
+  "startedAt": "2026-11-03T12:31:31.697Z",
+  "planId": "72148279afc22c8f20bb8e9e6ccf51c7011e40273267ccc8",
+  "planFingerprint": "96bb7242d681fe2dabc09d98e866bbe72a9e29e096c39438ad1739da1f57a968",
+  "approval": {
+    "decision": "EXECUTE_ISOLATED_ONLY",
+    "reviewer": "Operator",
+    "note": "User explicitly authorized real isolated Stages 0–13 full regression. No functional changes, repairs, warning acceptance or promotion authorized.",
+    "approvedAt": "2026-11-03T12:31:31.693Z"
+  },
+  "bindingFile": "/home/saijaz/Desktop/Agent/RASP_agent_runs/.dashboard-plans/bindings/APPROVED-FULL-20261103-01.json",
+  "exitCode": 0,
+  "finishedAt": "2026-11-03T12:50:24.023Z"
+}

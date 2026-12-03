@@ -1,0 +1,14 @@
+{
+  "generatedAt": "2026-10-15T15:49:40",
+  "sourceHash": "60f91f5688754766fb914137de10d25f5679b24f4e2c7c6237137cca16f9512b",
+  "requirements": [
+    {
+      "id": "REQ-DTC-002",
+      "contentHash": "076fe3165a29cf40dc20de42ae3d376431f5cb8473e7a672ddec9f3d0469cd98"
+    },
+    {
+      "id": "REQ-DTC-003",
+      "contentHash": "df81c5bc89b6f75cc673d42c046ae1953135dbe6f7b4df9b74a601182f28e0d0"
+    }
+  ]
+}

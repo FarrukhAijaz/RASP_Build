@@ -1,0 +1,2 @@
+20-Oct-2026 20:02:21 S12-01 warning: Production hardware 'Intel->x86-64 (Windows64)' does not match the host; 'Intel->x86-64 (Linux 64)' was set in memory for the SIL run.
+20-Oct-2026 20:02:21 Stage 12: WARNING

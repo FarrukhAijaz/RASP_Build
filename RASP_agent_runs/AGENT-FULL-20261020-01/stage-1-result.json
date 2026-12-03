@@ -1,0 +1,11 @@
+{
+  "schemaVersion": "1.0.0",
+  "stage": 1,
+  "status": "FAILED",
+  "log": "/home/saijaz/Desktop/Agent/RASP_agent_runs/AGENT-FULL-20261020-01/stage-1-attempt-0.log",
+  "exitCode": 124,
+  "attempt": 0,
+  "correctionsApplied": [],
+  "rollback": true,
+  "reason": "Process failed or fresh output gate rejected; no functional correction attempted."
+}

@@ -1,0 +1,9 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "linux_x86_64_host_sil",
+  "validationMode": "HOST_SIL",
+  "architecture": "glnxa64",
+  "hardwareDevice": "Intel->x86-64 (Linux 64)",
+  "inMemoryOnly": true,
+  "limitation": "Host SIL with MathWorks RTE/BSW stubs is not production ECU qualification. The saved production target is not changed."
+}

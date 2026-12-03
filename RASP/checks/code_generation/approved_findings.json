@@ -1,0 +1,5 @@
+{
+  "version": "0.1.0",
+  "note": "Static-analysis findings (clang-tidy check names) that a human has explicitly approved for the generated code. Each entry: check, file (optional, matched by file name), reason, approvedBy. An empty list means every finding blocks the pipeline.",
+  "approvals": []
+}

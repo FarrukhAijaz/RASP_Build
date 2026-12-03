@@ -1,0 +1,8 @@
+RASP_STAGE_ENTER
+[Warning: Failed to register requirement link type "intland_codebeamer_rmi".
+Error message: Unable to resolve the name 'linktypes.intland_codebeamer_rmi'.] 
+[Warning: Failed to register requirement link type "codebeamer_rmi".
+Error message: Unable to resolve the name 'linktypes.codebeamer_rmi'.] 
+Stage 2 PASSED. 3 requirement(s) in /home/saijaz/Desktop/Agent/RASP_agent_runs/AGENT-FULL-20261020-03/workspace/requirements/project_requirements.slreqx (added=0, updated=0, unchanged=2, deprecated=0).
+Reports: /home/saijaz/Desktop/Agent/RASP_agent_runs/AGENT-FULL-20261020-03/workspace/reports/stage2_requirements_import_report.md , /home/saijaz/Desktop/Agent/RASP_agent_runs/AGENT-FULL-20261020-03/workspace/reports/stage2_requirement_change_report.md
+RASP_STAGE_EXIT

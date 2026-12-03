@@ -1,0 +1,6 @@
+{
+  "version": "0.1.0",
+  "note": "Approved MIL-versus-SIL differences per signal, compared at every base-rate cycle. Each value is an absolute tolerance. All model signals are uint8 or boolean, so the default is 0 (bit-exact). A signal listed under 'signals' overrides the default and needs a reason and an approver.",
+  "defaultAbsolute": 0,
+  "signals": []
+}

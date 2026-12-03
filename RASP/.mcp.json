@@ -1,0 +1,23 @@
+{
+  "mcpServers": {
+    "matlab": {
+      "type": "stdio",
+      "command": "/home/saijaz/.matlab/agentic-toolkits/bin/matlab-mcp-core-server",
+      "args": [
+        "--matlab-session-mode=new",
+        "--matlab-display-mode=nodesktop",
+        "--matlab-root=/usr/local/MATLAB/R2024b",
+        "--initial-working-folder=/tmp/rasp-vscode-mcp.v3BzYK",
+        "--log-folder=/tmp/rasp-vscode-mcp.v3BzYK",
+        "--disable-telemetry=true"
+      ],
+      "env": {
+        "RASP_MCP_SESSION": "dedicated",
+        "RASP_MCP_SESSION_ID": "RASP_VSCODE_READINESS_20261121_01",
+        "GIT_PAGER": "cat",
+        "PAGER": "cat"
+      },
+      "tools": ["*"]
+    }
+  }
+}

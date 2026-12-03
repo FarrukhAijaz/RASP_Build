@@ -1,0 +1,11 @@
+2026-10-20 10:33:36 [INFO] Synchronising requirement links for /home/saijaz/Desktop/Agent/RASP/model/generated/iacc_dtc_manager_v0.1.0_60f91f56/iacc_dtc_manager.slx
+2026-10-20 10:34:15 [INFO] Links created: 37, refreshed: 0.
+2026-10-20 10:34:16 [INFO] model_matches_current_requirements: Stage 4 manifest was generated from the current requirements source hash.
+2026-10-20 10:34:16 [INFO] active_requirements_in_set: Every active requirement exists in the requirement set with current content.
+2026-10-20 10:34:16 [INFO] requirements_linked_to_model: Every active requirement links to at least one model element.
+2026-10-20 10:34:16 [INFO] required_elements_linked: Every link-required model element carries a link for each mapped requirement.
+2026-10-20 10:34:16 [INFO] no_broken_links: All links resolve to an existing model element and requirement.
+2026-10-20 10:34:16 [INFO] no_orphan_links: Every link matches a Stage 4 manifest mapping.
+2026-10-20 10:34:16 [INFO] no_stale_links: Every link was made against the current requirement text.
+2026-10-20 10:34:16 [INFO] changed_requirements_relinked: All changed requirements (0) carry current links.
+2026-10-20 10:34:16 [WARNING] testable_requirements_have_planned_test: tests/test_cases.xlsx is not available yet (provided before Stage 8); test-level traceability is pending for: REQ-DTC-002, REQ-DTC-003

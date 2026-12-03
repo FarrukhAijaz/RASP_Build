@@ -1,0 +1,20 @@
+RASP Stage 13 — Final reporting and artifact packaging
+
+Publication choice: user approved a local artifact directory outside RASP, at /home/saijaz/Desktop/Agent/RASP_delivery_artifacts. No remote publication is claimed.
+
+1. Commit prerequisite blocked
+The requested Stage 12 commit remains unperformed because the repository's commit convention requires an AB# work-item reference and none was supplied. No ID was invented. Stage 13 manifests explicitly record the uncommitted Stage 12 working-tree files and baseline Git revisions.
+
+2. Early-stage gate schema differences
+Stages 0–3 have report-based pass evidence rather than stage status JSON files. The packaging runner verifies their Overall Status: PASSED report entries, then verifies JSON gates for Stages 4–12 and mandatory MIL/SIL/traceability/Model Advisor metrics.
+
+3. Checksum recursion and reproducibility
+A manifest cannot include its own checksum without creating a circular dependency. The manifest lists payload checksums; its checksum is recorded separately in Stage 13 status. Archive ordering, timestamps, ownership and gzip metadata are normalized. Repeated unchanged runs produced identical archive identity and SHA-256.
+
+4. Initial inventory omitted generated code
+The initial first-party inventory omitted generated_code despite validating its upstream hashes. A completeness review caught this before final handoff. The directory was added and explicit checks now reject omission of required reports, model, C source or native MIL/SIL exports. The obsolete incomplete archive was removed.
+
+5. Verified publication
+The corrected archive includes the generated C/header/ARXML package and first-party model, requirements, tests, reports, pipeline implementation and run evidence. Every payload checksum is checked after archive extraction, and published archive bytes are checked again. Negative tests in scratch confirmed failed predecessor gates and publication paths inside RASP are rejected.
+
+Final status: WARNING, zero errors. All 27 MIL and 27 SIL tests pass; both requirements are traced and verified. Upstream host/RTE assumptions remain. No production ECU qualification or remote storage upload is claimed. External errors-and-fixes notes are intentionally outside the delivery source inventory.

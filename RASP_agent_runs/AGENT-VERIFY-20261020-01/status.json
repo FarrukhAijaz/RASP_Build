@@ -1,0 +1,8 @@
+{
+  "schemaVersion": "1.0.0",
+  "runId": "AGENT-VERIFY-20261020-01",
+  "status": "COMPLETED",
+  "stage": 0,
+  "reason": "Selected stages completed; results remain in isolated workspace",
+  "workspace": "/home/saijaz/Desktop/Agent/RASP_agent_runs/AGENT-VERIFY-20261020-01/workspace"
+}

@@ -1,0 +1,94 @@
+{
+  "specVersion": "0.1.1",
+  "platform": "Classic",
+  "schemaVersion": "R22-11",
+  "component": {
+    "name": "iacc_dtc_manager",
+    "type": "ApplicationSoftwareComponent"
+  },
+  "baseStepSeconds": 0.01,
+  "runnables": {
+    "initialize": "iacc_dtc_manager_Init",
+    "periodic": "iacc_dtc_manager_Step"
+  },
+  "initEvent": {
+    "name": "Event_iacc_dtc_manager_Init",
+    "triggers": "initialize"
+  },
+  "timingEvent": {
+    "name": "Event_iacc_dtc_manager_Step",
+    "periodSeconds": 0.01,
+    "triggers": "periodic"
+  },
+  "dataAccess": {
+    "inports": "ImplicitReceive",
+    "outports": "ImplicitSend"
+  },
+  "inports": [
+    {
+      "signal": "IP_stACCDrvrSelnSts",
+      "port": "IP_stACCDrvrSelnSts",
+      "interface": "IP_stACCDrvrSelnSts",
+      "dataElement": "IP_stACCDrvrSelnSts",
+      "dataType": "uint8"
+    },
+    {
+      "signal": "IP_stIACC1DrvrSelnSts",
+      "port": "IP_stIACC1DrvrSelnSts",
+      "interface": "IP_stIACC1DrvrSelnSts",
+      "dataElement": "IP_stIACC1DrvrSelnSts",
+      "dataType": "uint8"
+    },
+    {
+      "signal": "IP_stIACC2DrvrSelnSts",
+      "port": "IP_stIACC2DrvrSelnSts",
+      "interface": "IP_stIACC2DrvrSelnSts",
+      "dataElement": "IP_stIACC2DrvrSelnSts",
+      "dataType": "uint8"
+    },
+    {
+      "signal": "IP_stISADrvrSeln",
+      "port": "IP_stISADrvrSeln",
+      "interface": "IP_stISADrvrSeln",
+      "dataElement": "IP_stISADrvrSeln",
+      "dataType": "uint8"
+    },
+    {
+      "signal": "IP_stCrsCtrlActv",
+      "port": "IP_stCrsCtrlActv",
+      "interface": "IP_stCrsCtrlActv",
+      "dataElement": "IP_stCrsCtrlActv",
+      "dataType": "uint8"
+    }
+  ],
+  "outports": [
+    {
+      "signal": "IACCM_bDtcDrvrSelnInvld",
+      "port": "IACCM_bDtcDrvrSelnInvld",
+      "interface": "IACCM_bDtcDrvrSelnInvld",
+      "dataElement": "IACCM_bDtcDrvrSelnInvld",
+      "dataType": "boolean"
+    }
+  ],
+  "calibrationParameters": [
+    {
+      "name": "IACCM_cDrvrSelnFaultSts",
+      "dataType": "uint8",
+      "storage": "InternalCalPrm",
+      "calibrationAccess": "ReadWrite"
+    },
+    {
+      "name": "IACCM_cDebounceCycles",
+      "dataType": "uint8",
+      "storage": "InternalCalPrm",
+      "calibrationAccess": "ReadWrite"
+    }
+  ],
+  "assumptions": [
+    "AUTOSAR Classic schema version R22-11 (the Simulink default) is used until the target BSW/RTE release is confirmed.",
+    "Port, interface and data element names equal the signal names; interfaces are Sender-Receiver (no Client-Server or mode interfaces are required by this component).",
+    "Inports use implicit receive and the outport uses implicit send; explicit RTE access is not required by the requirements.",
+    "The component has one initialize runnable triggered by InitEvent and one periodic runnable triggered by TimingEvent at the 0.01 s base step. The period remains a model assumption, not a verified ECU scheduling rate.",
+    "Dictionary parameters are exposed as internal calibration parameters (AUTOSAR.Parameter, InternalCalPrm, read-write calibration access); no memory sections or SwAddrMethods beyond the AUTOSAR defaults are defined."
+  ]
+}

@@ -1,0 +1,7 @@
+RASP_STAGE_ENTER
+[Warning: Failed to register requirement link type "intland_codebeamer_rmi".
+Error message: Unable to resolve the name 'linktypes.intland_codebeamer_rmi'.] 
+[Warning: Failed to register requirement link type "codebeamer_rmi".
+Error message: Unable to resolve the name 'linktypes.codebeamer_rmi'.] 
+Stage 9 WARNING
+RASP_STAGE_EXIT

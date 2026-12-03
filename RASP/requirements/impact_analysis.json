@@ -1,0 +1,15 @@
+{
+  "generatedAt": "2026-10-15T15:49:39",
+  "sourceHash": "60f91f5688754766fb914137de10d25f5679b24f4e2c7c6237137cca16f9512b",
+  "sourceHashChangedSincePreviousRun": false,
+  "impactedRequirementIds": [],
+  "addedIds": [],
+  "modifiedIds": [],
+  "unchangedIds": [
+    "REQ-DTC-002",
+    "REQ-DTC-003"
+  ],
+  "deletedIds": [
+    "REQ-DTC-001"
+  ]
+}

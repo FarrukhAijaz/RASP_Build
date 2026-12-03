@@ -1,0 +1,5 @@
+{
+  "schemaVersion": "1.0.0",
+  "description": "Ignore only unused Codebeamer link-type registration warnings with their matching unresolved plugin diagnostic. Model warnings, link-validation failures and all other diagnostics remain visible.",
+  "pattern": "^[\\t \\[\\x08]*Warning: Failed to register requirement link type \"(intland_codebeamer_rmi|codebeamer_rmi)\"\\.[\\t \\r]*\\n[\\t ]*Error message: Unable to resolve the name 'linktypes\\.\\1'\\.[\\t \\]\\x08]*(?:\\r?\\n|$)"
+}

@@ -1,0 +1,11 @@
+{
+  "schemaVersion": "1.0.0",
+  "stage": 2,
+  "status": "PASSED",
+  "gate": "reports/stage2_requirements_import_report.md",
+  "gateSha256": "528540edb295e78796914eda01da6328dac0cb65abf6a23c788063aa6dd3cf80",
+  "log": "/home/saijaz/Desktop/Agent/RASP_agent_runs/APPROVED-FULL-20261103-01/stage-2-attempt-0.log",
+  "attempt": 0,
+  "correctionsApplied": [],
+  "rollback": false
+}

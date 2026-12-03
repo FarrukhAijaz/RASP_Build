@@ -1,0 +1,64 @@
+{
+  "specVersion": "0.1.0",
+  "templateVersion": "v0.1.0",
+  "modelName": "iacc_dtc_manager",
+  "baseSampleTime": 0.01,
+  "dataDictionary": "iacc_dtc_manager_data.sldd",
+  "assumptions": [
+    "IP_* input signals are uint8; IACCM_bDtcDrvrSelnInvld is boolean (b-prefix).",
+    "Base execution step is 0.01 s (placeholder until the ECU task rate is confirmed).",
+    "The debounce counter counts execution cycles (1 count per step); the debounce_cycle_time note in the component description is not modelled yet.",
+    "No min/max range is declared on IP_* signals until the signal specification is available."
+  ],
+  "rootComponent": {
+    "name": "DtcDrvrSelnInvld",
+    "requirements": ["REQ-DTC-002", "REQ-DTC-003"]
+  },
+  "interface": {
+    "inputs": [
+      {"name": "IP_stACCDrvrSelnSts",   "dataType": "uint8", "requirements": ["REQ-DTC-002", "REQ-DTC-003"]},
+      {"name": "IP_stIACC1DrvrSelnSts", "dataType": "uint8", "requirements": ["REQ-DTC-002", "REQ-DTC-003"]},
+      {"name": "IP_stIACC2DrvrSelnSts", "dataType": "uint8", "requirements": ["REQ-DTC-002", "REQ-DTC-003"]},
+      {"name": "IP_stISADrvrSeln",      "dataType": "uint8", "requirements": ["REQ-DTC-002", "REQ-DTC-003"]},
+      {"name": "IP_stCrsCtrlActv",      "dataType": "uint8", "requirements": ["REQ-DTC-002", "REQ-DTC-003"]}
+    ],
+    "outputs": [
+      {"name": "IACCM_bDtcDrvrSelnInvld", "dataType": "boolean", "requirements": ["REQ-DTC-002", "REQ-DTC-003"]}
+    ]
+  },
+  "parameters": [
+    {"name": "IACCM_cDrvrSelnFaultSts", "dataType": "uint8", "value": 2,
+     "description": "Selection status value that is treated as a fault condition (the '2' in IP_x == 2 / IP_x != 2).",
+     "requirements": ["REQ-DTC-002", "REQ-DTC-003"]},
+    {"name": "IACCM_cDebounceCycles", "dataType": "uint8", "value": 5,
+     "description": "Consecutive execution cycles required before the DTC is set (>= 5).",
+     "requirements": ["REQ-DTC-002"]}
+  ],
+  "components": [
+    {"id": "SetCondition", "kind": "any_equal",
+     "inputs": ["IP_stACCDrvrSelnSts", "IP_stIACC1DrvrSelnSts", "IP_stIACC2DrvrSelnSts", "IP_stISADrvrSeln", "IP_stCrsCtrlActv"],
+     "compareParameter": "IACCM_cDrvrSelnFaultSts",
+     "output": "bAnyFaultActv",
+     "requirements": ["REQ-DTC-002"],
+     "description": "True if ANY input equals the fault status (conditions A-E)."},
+    {"id": "Debounce", "kind": "consecutive_counter",
+     "inputs": ["bAnyFaultActv"],
+     "thresholdParameter": "IACCM_cDebounceCycles",
+     "output": "bSetDebounced",
+     "requirements": ["REQ-DTC-002"],
+     "description": "True once the input has been true for >= threshold consecutive execution cycles."},
+    {"id": "ClearCondition", "kind": "all_not_equal",
+     "inputs": ["IP_stACCDrvrSelnSts", "IP_stIACC1DrvrSelnSts", "IP_stIACC2DrvrSelnSts", "IP_stISADrvrSeln", "IP_stCrsCtrlActv"],
+     "compareParameter": "IACCM_cDrvrSelnFaultSts",
+     "output": "bAllFaultClr",
+     "requirements": ["REQ-DTC-003"],
+     "description": "True if ALL inputs differ from the fault status (conditions A-E)."},
+    {"id": "DtcStateMachine", "kind": "valid_invalid_chart",
+     "inputs": ["bSetDebounced", "bAllFaultClr"],
+     "output": "IACCM_bDtcDrvrSelnInvld",
+     "setTransitionRequirements": ["REQ-DTC-002"],
+     "clearTransitionRequirements": ["REQ-DTC-003"],
+     "requirements": ["REQ-DTC-002", "REQ-DTC-003"],
+     "description": "VALID(0) -> INVALID(1) when debounced set condition; INVALID(1) -> VALID(0) when all clear."}
+  ]
+}

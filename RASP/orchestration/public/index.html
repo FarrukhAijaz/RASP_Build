@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="dark"><title>RASP · Pipeline workspace</title><link rel="stylesheet" href="/style.css"></head>
+<body>
+<a class="skip-link" href="#main">Skip to workspace</a>
+<aside class="sidebar">
+  <a class="brand" href="#main"><span class="brand-mark">R</span><span>RASP<small>ENGINEERING WORKSPACE</small></span></a>
+  <div class="nav-label">WORKSPACE</div>
+  <nav aria-label="Workspace navigation"><a class="nav-item" href="#overview"><span>◈</span> Overview</a><a class="nav-item" href="#pipeline"><span>▦</span> Pipeline runs</a><a class="nav-item" href="#launch"><span>＋</span> New execution</a><a class="nav-item" href="#console"><span>⌘</span> Execution console</a></nav>
+  <div class="sidebar-note"><span class="live-dot"></span> Local environment<p>Isolated workers.<br>Approved source stays protected.</p><span class="version">RASP / v0.1</span></div>
+</aside>
+<main id="main">
+  <header class="topbar"><span class="breadcrumb">Workspace <span>/</span> Pipeline overview</span><span class="environment"><span class="live-dot"></span> LOCAL · R2024b</span></header>
+  <div id="overview" class="page-heading"><div><span class="eyebrow">REQUIREMENTS → AUTOSAR</span><h1>Your pipeline, in focus<span>.</span></h1><p>From requirements to verified code. One controlled workspace.</p></div><a class="button primary" href="#launch">＋ New execution</a></div>
+  <div class="metrics" aria-label="Pipeline summary">
+    <article class="metric"><span class="metric-label">Recorded runs <span>↗</span></span><strong id="total-runs">—</strong><small>Local execution history</small></article>
+    <article class="metric"><span class="metric-label">Accepted stages <span>◈</span></span><strong><span id="accepted-stages">—</span><em id="stage-denominator"> / 14</em></strong><small id="accepted-caption">Selected run outcomes</small></article>
+    <article class="metric"><span class="metric-label">Warnings <span>△</span></span><strong id="warning-count" class="amber">—</strong><small>Review before promotion</small></article>
+    <article class="metric"><span class="metric-label">Execution state <span>◎</span></span><strong id="run-state" class="state-value">—</strong><small id="worker-state">Waiting for run selection</small></article>
+  </div>
+  <div id="message" class="notice" role="status"></div>
+  <section id="pipeline" class="panel pipeline-panel">
+    <div class="panel-heading"><div><span class="eyebrow">EXECUTION MONITOR</span><h2>Pipeline runs</h2></div><span class="live-label"><span class="live-dot"></span> Auto-refresh · 4s</span></div>
+    <div class="run-toolbar"><label class="run-picker">Selected run<select id="runs" aria-label="Select run"></select></label><button id="refresh" class="button secondary">↻ Refresh</button><button id="resume" class="button secondary" disabled>Resume checkpoint</button></div>
+    <p id="status" class="status-line"></p>
+    <div class="progress-heading"><span>Stage progression</span><span id="progress-label">0 / 14</span></div><div class="progress-track" role="progressbar" aria-label="Accepted stage progress" aria-valuemin="0" aria-valuemax="14" aria-valuenow="0" id="progress"><div id="progress-fill"></div></div>
+    <div id="stages" class="stage-grid"></div>
+    <div class="legend"><span><i class="legend-dot green"></i>Passed</span><span><i class="legend-dot amber-bg"></i>Warning</span><span><i class="legend-dot red"></i>Failed</span><span><i class="legend-dot violet"></i>Running</span><span><i class="legend-dot muted"></i>Pending / outside range</span></div>
+  </section>
+  <section id="change-planner" class="panel evidence-panel" aria-labelledby="change-title">
+    <div class="panel-heading"><div><span class="eyebrow">READ-ONLY CHANGE DETECTION</span><h2 id="change-title">Requirements impact planner</h2></div><span id="change-state" class="amber">Select a baseline run</span></div>
+    <p class="review-help">Compare the configured requirements source against the selected run. Candidate dependencies are advisory; exact changed IDs require fresh ingestion. Nothing launches automatically.</p>
+    <div class="console-toolbar"><label>Planning policy<select id="change-policy"><option value="false">Source change · conservative full scope</option><option value="true">Release · mandatory full regression</option></select></label><button id="check-change" class="button secondary">Check requirements change</button></div>
+    <p id="change-summary" class="status-line"></p><pre id="change-detail" class="plan-preview" tabindex="0" aria-label="Requirements change plan">Select a run and check its source snapshot.</pre>
+    <div class="evidence-grid approval-panel"><div><h3>Frozen execution preview</h3><p class="review-help">Freeze the selected baseline and full source snapshot. Change-driven execution always covers Stages 0–13; polling never replaces this preview.</p><button id="freeze-plan" class="button secondary" disabled>Freeze execution preview</button><p id="approval-state" class="status-line" role="status">Preview required</p><pre id="approval-preview" class="plan-preview" tabindex="0" aria-label="Frozen execution binding">No execution snapshot frozen.</pre></div>
+    <form id="execution-approval-form"><h3>Execution-only approval</h3><label>New change-driven run identifier<input id="change-run-id" required pattern="[A-Za-z0-9_\-]{1,80}" maxlength="80" autocomplete="off" spellcheck="false"></label><label>Operator or team identifier<input id="execution-reviewer" required maxlength="80" autocomplete="off" placeholder="Self-declared identifier, not authenticated identity"></label><label>Execution review note<textarea id="execution-note" maxlength="1000" rows="3" placeholder="Record the execution scope review"></textarea></label><button id="approve-execution" class="button primary" disabled>Approve and submit isolated execution</button><p class="review-help">This authorizes the frozen execution only—not functional changes, repairs, promotion or warning disposition. Stale and consumed plans are rejected by the server.</p></form></div>
+  </section>
+  <section id="fresh-impact" class="panel evidence-panel" aria-labelledby="fresh-impact-title"><div class="panel-heading"><div><span class="eyebrow">NATIVE STAGES 0–3 · READ-ONLY ANALYSIS</span><h2 id="fresh-impact-title">Verified change evidence</h2></div><span id="fresh-impact-state" class="amber">Not verified</span></div><p id="fresh-impact-summary" class="review-help">Approved baseline provisioning is not fresh analysis. Native execution, gate hashes and captured artifact ownership must all agree. Exact IDs never reduce the mandatory full regression.</p><pre id="fresh-impact-detail" class="plan-preview" tabindex="0" aria-label="Fresh native impact evidence">Select a run.</pre></section>
+  <section id="evidence" class="panel evidence-panel" aria-labelledby="evidence-title">
+    <div class="panel-heading"><div><span class="eyebrow">READ-ONLY ENGINEERING EVIDENCE</span><h2 id="evidence-title">Select a stage to inspect</h2></div><span id="evidence-state" class="amber"></span></div>
+    <p id="evidence-summary" class="status-line">Stage tiles open gate decisions, metrics and downloadable reports.</p>
+    <div class="evidence-grid"><div><h3>Gate evidence</h3><pre id="gate-detail" class="plan-preview" tabindex="0"></pre><h3>Reports &amp; artifacts</h3><div id="evidence-files" class="evidence-files"></div></div>
+    <div><h3>Warning review</h3><p class="review-help">Acknowledgement records review only. It does not approve promotion, change a gate or authorize corrections.</p><p id="review-status" class="status-line"></p>
+    <form id="review-form"><label>Reviewer identifier<input id="reviewer" required maxlength="80" autocomplete="off" placeholder="Use an operator or team identifier"></label><label>Review note<textarea id="review-note" maxlength="1000" rows="3" placeholder="Record the warning disposition"></textarea></label><button id="acknowledge" class="button secondary" disabled>Acknowledge warnings</button></form></div></div>
+  </section>
+  <div class="workspace-grid">
+    <section id="launch" class="panel launch-panel"><div class="panel-heading"><div><span class="eyebrow">CONTROLLED EXECUTION</span><h2>Plan your next run</h2></div><span class="panel-icon">↗</span></div>
+      <form id="plan-form"><label>Run identifier<input id="run-id" aria-label="Run ID" required pattern="[A-Za-z0-9_\-]{1,80}" maxlength="80" autocomplete="off" spellcheck="false"></label><div class="range-fields"><label>Start stage<input id="start" type="number" min="0" max="13" value="0" required></label><label>End stage<input id="end" type="number" min="0" max="13" value="13" required></label></div><button class="button secondary full-width">Preview plan <span>→</span></button></form>
+      <div class="plan-header"><span>EXECUTION PREVIEW</span><span id="plan-count">No plan selected</span></div><pre id="plan" class="plan-preview">Select a stage range to preview its approved entrypoints.</pre><button id="execute" class="button primary full-width" disabled>Execute this plan in isolation <span>↗</span></button><p class="helper">Confirmation required. No automatic repairs or retries.</p>
+    </section>
+    <section id="console" class="panel console-panel"><div class="panel-heading"><div><span class="eyebrow">WORKER OUTPUT</span><h2>Execution console</h2></div><span class="console-symbol">&gt;_</span></div><div class="console-toolbar"><label>Log source<select id="log-stage"><option value="">Dashboard worker</option></select></label><button id="load-log" class="button secondary">↻ Refresh log</button></div><div class="terminal-bar"><div class="terminal-dots"><i></i><i></i><i></i></div><span id="console-caption">READ-ONLY · LAST 64 KiB</span></div><pre id="log" tabindex="0" aria-label="Execution log output">Select a run to view worker output.</pre><div class="console-footer"><span>Bounded log tail</span><span>Source artifacts remain isolated</span></div></section>
+  </div>
+  <footer><span><span class="live-dot"></span> Deterministic execution · Human-approved changes</span><span>Warnings require review, not silent correction. No AI specialist execution in this UI.</span></footer>
+</main><script src="/app.js"></script>
+</body></html>

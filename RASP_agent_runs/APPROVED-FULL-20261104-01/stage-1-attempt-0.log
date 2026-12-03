@@ -1,0 +1,4 @@
+RASP_STAGE_ENTER
+Stage 1 ingestion PASSED. 2 requirement(s) written to /home/saijaz/Desktop/Agent/RASP_agent_runs/APPROVED-FULL-20261104-01/workspace/requirements/requirements_normalized.xlsx and /home/saijaz/Desktop/Agent/RASP_agent_runs/APPROVED-FULL-20261104-01/workspace/requirements/requirements.json (1 block(s) excluded as component descriptions -> /home/saijaz/Desktop/Agent/RASP_agent_runs/APPROVED-FULL-20261104-01/workspace/requirements/component_descriptions.json).
+Report: /home/saijaz/Desktop/Agent/RASP_agent_runs/APPROVED-FULL-20261104-01/workspace/reports/stage1_requirements_ingestion_report.md
+RASP_STAGE_EXIT

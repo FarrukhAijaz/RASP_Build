@@ -1,0 +1,22 @@
+2026-10-20 11:45:42 [INFO] Building AUTOSAR model from /home/saijaz/Desktop/Agent/RASP/autosar/mappings/autosar_spec.json
+2026-10-20 11:45:44 [INFO] Copied Stage 4 model folder to /home/saijaz/Desktop/Agent/RASP/model/autosar/iacc_dtc_manager_v0.1.0_60f91f56
+2026-10-20 11:45:51 [INFO] Parameter IACCM_cDrvrSelnFaultSts -> AUTOSAR.Parameter (InternalCalPrm).
+2026-10-20 11:45:51 [INFO] Parameter IACCM_cDebounceCycles -> AUTOSAR.Parameter (InternalCalPrm).
+2026-10-20 11:46:52 [INFO] autosar.api.validateModel: 
+2026-10-20 11:47:06 [INFO] Generated 4 ARXML files in /home/saijaz/Desktop/Agent/RASP/autosar/arxml/stage6
+2026-10-20 11:47:09 [INFO] autosar_target_configured: system target autosar.tlc, schema R22-11 (expected autosar.tlc, R22-11).
+2026-10-20 11:47:09 [INFO] component_defined: Application software component /Components/iacc_dtc_manager in model and ARXML.
+2026-10-20 11:47:09 [INFO] ports_and_interfaces_mapped: 5 inports and 1 outports mapped to ports, Sender-Receiver interfaces and data elements.
+2026-10-20 11:47:09 [INFO] runnables_configured: Initialize and periodic runnables are mapped and present in the ARXML.
+2026-10-20 11:47:09 [INFO] timing_event_matches_base_step: Timing event Event_iacc_dtc_manager_Step: period 0.01 s, model base step 0.01 s, expected 0.01 s, triggers iacc_dtc_manager_Step.
+2026-10-20 11:47:09 [INFO] data_types_defined: Implementation data types in ARXML: boolean, uint8.
+2026-10-20 11:47:09 [INFO] calibration_parameters_mapped: 2 calibration parameters in the ARXML with matching access and initial value.
+2026-10-20 11:47:09 [INFO] autosar_model_validation: autosar.api.validateModel: no issues reported
+2026-10-20 11:47:09 [INFO] arxml_generated: 4 ARXML files, all well-formed; schema http://autosar.org/schema/r4.0 AUTOSAR_00051.xsd.
+2026-10-20 11:47:09 [INFO] stage4_elements_preserved: All 58 Stage 4 manifest elements resolve by SID.
+2026-10-20 11:47:09 [INFO] requirement_links_preserved: 37 requirement links in the AUTOSAR copy validate against the Stage 4 manifest.
+2026-10-20 11:47:09 [WARNING] Assumption: AUTOSAR Classic schema version R22-11 (the Simulink default) is used until the target BSW/RTE release is confirmed.
+2026-10-20 11:47:09 [WARNING] Assumption: Port, interface and data element names equal the signal names; interfaces are Sender-Receiver (no Client-Server or mode interfaces are required by this component).
+2026-10-20 11:47:09 [WARNING] Assumption: Inports use implicit receive and the outport uses implicit send; explicit RTE access is not required by the requirements.
+2026-10-20 11:47:09 [WARNING] Assumption: The component has one initialize runnable and one periodic runnable triggered by a timing event at the 0.01 s base step (placeholder until the ECU task rate is confirmed).
+2026-10-20 11:47:09 [WARNING] Assumption: Dictionary parameters are exposed as internal calibration parameters (AUTOSAR.Parameter, InternalCalPrm, read-write calibration access); no memory sections or SwAddrMethods beyond the AUTOSAR defaults are defined.

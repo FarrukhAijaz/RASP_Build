@@ -1,0 +1,5 @@
+2026-10-20 15:37:29 [INFO] Input port order: IP_stACCDrvrSelnSts, IP_stIACC1DrvrSelnSts, IP_stIACC2DrvrSelnSts, IP_stISADrvrSeln, IP_stCrsCtrlActv
+2026-10-20 15:37:29 [INFO] Input data Scenario_1_inputs.mat: 81 cycles, 27 test lines.
+2026-10-20 15:38:10 [INFO] Harness created: /home/saijaz/Desktop/Agent/RASP/model/harnesses/DtcHarness.slx
+2026-10-20 15:39:04 [INFO] Test file saved: tests/test_manager/iacc_dtc_manager_tests.mldatx
+2026-10-20 15:39:06 [INFO] Stage 9 status: WARNING

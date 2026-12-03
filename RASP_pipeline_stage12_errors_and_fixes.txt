@@ -1,0 +1,32 @@
+RASP Stage 12 — Software-in-the-Loop: errors, fixes and verification
+
+1. Initial SIL hardware mismatch
+The approved model uses Intel->x86-64 (Windows64), whose long width is incompatible with the Linux host. SIL raised SILIncompatibleHardwareCharacteristics.
+Fix: override ProdHWDeviceType to Intel->x86-64 (Linux 64) in memory only. The production model file remains byte-identical. This is host validation, not ECU qualification.
+
+2. Build output and dirty model cleanup
+SIL generates binaries, cache files and code. In-memory configuration makes the model dirty.
+Fix: use a unique temporary cache/code-generation directory, restore directory and file-generation settings, discard unsaved models and remove temporary builds. Input file hashes are checked after execution.
+
+3. Stage 11 manifest contains multiple records
+Dot-indexing manifest.model.sha256 failed because the JSON decodes to two manifest records.
+Fix: validate each record's model hash and all listed package file hashes instead of assuming a scalar manifest. No Stage 11 artifact was modified.
+
+4. Independent model-reference SIL failed at link time
+All 27 Test Manager SIL cases passed, but the independent harness model-reference build failed with undefined Rte_CData_IACCM_cDrvrSelnFaultSts and Rte_CData_IACCM_cDebounceCycles. Configuring CustomSource/CustomInclude on the model and harness did not fix the reference build.
+Fix: replay the independent input Dataset in top-model SIL mode, the same supported execution mode used by Test Manager. Default shared-helper calls continue using the original MIL harness. Regression verification confirmed all 81 MIL cycles remain unchanged.
+
+5. Detailed build failures were initially hidden
+A throwing evalc call did not return its captured text.
+Fix: catch inside evalc, persist and display the captured build log, then rethrow with the original error. Runner commands use labeled steps and preserve unfiltered build output.
+
+6. ARXML UUID differences
+SIL C source and headers matched Stage 11, but four ARXML comparisons failed on regenerated export UUIDs.
+Fix: exclude UUID attributes for ARXML comparison while retaining element paths, references and other content. After this normalization all eight code/interface files matched. This exclusion is recorded explicitly in documentation and reports.
+
+7. Verification results
+All 27 mandatory SIL tests passed. Both requirements were Verified. MIL and SIL matched across all 81 cycles with zero signal differences (integer/boolean tolerance 0; timestamp tolerance 1e-9 seconds). Eleven checks completed with zero errors. Model, harness, Test Manager file, input MAT and MIL log hashes remained unchanged.
+Negative checks confirmed altered outputs and missing cycles are detected, infinite tolerances are rejected, and a FAILED Stage 11 predecessor prevents execution and persists FAILED with empty nextStage in an isolated scratch project.
+Default MIL replay matched all 81 baseline cycles and left the harness unchanged.
+
+Final host-verification status is WARNING for the hardware override and documented assumptions. MathWorks SIL/RTE/BSW stubs and host execution do not verify production ECU integration. Codebeamer link-registration warnings are unrelated to local test execution; all local requirement links verified.

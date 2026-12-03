@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "RASP one-use generic MATLAB MCP dispatch",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "backend", "dedicatedSessionRequired", "requestId", "runId", "runDirectory", "workspace", "stage", "attempt", "sessionId", "supervisorPid", "entrypoint", "gate", "createdAt", "deadline", "entrypointSha256", "contractsSha256", "dispatcherSha256", "transportSha256"],
+  "properties": {
+    "schemaVersion": {"const": "1.0.0"},
+    "backend": {"const": "mcp"},
+    "dedicatedSessionRequired": {"const": true},
+    "requestId": {"type": "string", "format": "uuid"},
+    "runId": {"$ref": "#/$defs/identity"},
+    "sessionId": {"$ref": "#/$defs/identity"},
+    "runDirectory": {"$ref": "#/$defs/absolutePath"},
+    "workspace": {"$ref": "#/$defs/absolutePath"},
+    "stage": {"type": "integer", "minimum": 0, "maximum": 12},
+    "attempt": {"type": "integer", "minimum": 0, "maximum": 1},
+    "supervisorPid": {"type": "integer", "minimum": 1},
+    "entrypoint": {"type": "string", "pattern": "^pipeline/[a-z0-9_]+/[a-z0-9_]+\\.m$"},
+    "gate": {"type": "string", "pattern": "^(reports|artifacts)/[^\\\\]+$"},
+    "createdAt": {"type": "integer", "minimum": 0},
+    "deadline": {"type": "integer", "minimum": 1},
+    "entrypointSha256": {"$ref": "#/$defs/sha256"},
+    "contractsSha256": {"$ref": "#/$defs/sha256"},
+    "dispatcherSha256": {"$ref": "#/$defs/sha256"},
+    "transportSha256": {"$ref": "#/$defs/sha256"}
+  },
+  "$defs": {
+    "identity": {"type": "string", "pattern": "^[A-Za-z0-9_-]{1,80}$"},
+    "absolutePath": {"type": "string", "pattern": "^/"},
+    "sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"}
+  }
+}

@@ -1,0 +1,336 @@
+RASP PIPELINE BUILD LOG - STAGES 4 TO 7: PROBLEMS AND FIXES
+Covers Stage 4 (model creation), Stage 5 (traceability validation),
+Stage 6 (AUTOSAR configuration) and Stage 7 (Model Advisor checks), 2026-10-20
+==========================================================================
+
+Continuation of RASP_pipeline_build_errors_and_fixes.txt (Stages 0-3). Kept
+outside the repo so it does not mix with the project's tracked history.
+Everything was run headlessly with `matlab -batch` (MATLAB R2024b).
+
+
+1. STAGE 4 - TEMPLATE-BASED MODEL CREATION
+--------------------------------------------------------------------
+
+1.1 Generated model could not be loaded in a fresh MATLAB session
+    Error: "Unable to find data dictionary 'iacc_dtc_manager_data.sldd'".
+    Cause: Simulink resolves a model's DataDictionary through the MATLAB
+    path, not relative to the model file. The build worked only because
+    the build session had the output folder on the path.
+    Fix: the build, the validator and every later stage that opens the model
+    call addpath(<model folder>) and remove it again with onCleanup. Stage 5
+    does the same. Documented in model/generated/README.md.
+    Lesson: always test a generated model in a NEW MATLAB session from a
+    different working directory (/tmp), not in the session that built it.
+
+1.2 jsondecode returns different shapes for similar JSON
+    Difficulty: the model spec decodes to a struct array when all items
+    share the same fields (inputs, outputs, parameters) but to a cell array
+    when they differ (components). One-element string arrays decode to a
+    cell, not a string.
+    Fix: handle both shapes explicitly and wrap values in string(...).
+    Lesson: never assume the decoded type; normalise right after jsondecode.
+
+1.3 Stateflow and block-level details needed to be verified at runtime
+    Difficulty: the transition endpoint property names and the chart port
+    order were written from memory.
+    Fix: built the model, ran update/compile, then simulated a small
+    behavioural check (5 cycles of an input equal to 2 set the output on the
+    5th cycle; clearing happens as soon as no input equals 2). Only then
+    did the generator count as correct.
+    Lesson: a model that compiles is not necessarily a model that behaves.
+
+1.4 Regenerating the model folder deletes anything stored beside it
+    Behaviour: Stage 4 deletes and recreates
+    model/generated/<name>_v<spec>_<hash8>/ on every run, which is what makes
+    it deterministic, but it also removes files created later in that folder
+    (the Stage 5 .slmx link set).
+    Decision: accepted. Stage 5 re-creates the links idempotently after every
+    Stage 4 run, so nothing is lost.
+
+1.5 Missing information turned into recorded assumptions
+    Difficulty: the requirements do not give signal types, the base step,
+    the meaning of debounce_cycle_time, or IP_* ranges.
+    Fix: did not guess silently. Added four explicit assumptions (uint8
+    inputs and boolean output, 0.01 s step, debounce counts execution
+    cycles, no ranges) to the model spec. They surface as warnings in the
+    Stage 4 status, so Stage 4 ends as WARNING (not PASSED) with all 5 exit
+    checks passing.
+
+1.6 Commit message convention
+    The org instructions ask for an AB# work item in commit messages. The
+    user said not to use any ID for these stages, so the commits carry a
+    meaningful message and the Co-authored-by trailer only.
+
+1.7 Large binaries
+    The model, template and data dictionary are binary. Added *.sldd to
+    .gitattributes next to *.slx so they go through Git LFS.
+
+
+2. STAGE 5 - REQUIREMENTS-TO-MODEL TRACEABILITY
+--------------------------------------------------------------------
+
+2.1 Unfamiliar slreq API
+    Difficulty: wrong property names would have caused silent failures.
+    Fix: explored the API with small throwaway scripts first. Findings:
+      - slreq.Requirement has no Revision property (it has Summary,
+        Description, SID, ModifiedOn ...). Change detection therefore uses
+        a SHA-256 of "Title|Description", the same hash Stage 3 stores.
+      - slreq.createLink(handle, requirement) works for subsystem blocks,
+        Stateflow states and Stateflow transitions, using
+        Simulink.ID.getHandle(sid) to get the handle.
+      - link.source.id has no model prefix (":17", ":64:4"), so SIDs from
+        the Stage 4 manifest ("iacc_dtc_manager:17") must be normalised
+        before comparing.
+      - isResolved(link) is the way to detect broken links.
+
+2.2 Link sets are stored beside the model as <model>~mdl.slmx
+    Difficulty: the experiment left a stray .slmx in the generated folder,
+    and `matlab -batch` autosaves link sets on exit, so scratch work leaves
+    files behind.
+    Fix: deleted the stray file; helper find_model_link_set.m finds the
+    link set by filename; added *.slmx to .gitattributes (LFS) because it is
+    a binary-ish artifact tied to the model.
+
+2.3 "project_requirements.slreqx is not on MATLAB path" warning
+    Cause: the requirement set is resolved through the path, like the data
+    dictionary in 1.1.
+    Fix: the Stage 5 runner adds both the model folder and requirements/ to
+    the path and removes them on exit.
+
+2.4 Deciding which model elements need links
+    Difficulty: linking every one of the 58 manifest elements would be noisy
+    and would make "missing link" meaningless for plain helper blocks and
+    for parameters (which have no SID).
+    Decision: links are required for components, interface inputs and
+    outputs, states and transitions that have a SID (37 links for 2
+    requirements). Plain blocks are covered by their parent component;
+    parameters are traced through the manifest only. Recorded as an
+    assumption.
+
+2.5 Detecting stale links without a revision number
+    Fix: each link stores "reqHash=<sha256>" in its Description. Validation
+    compares it with the current requirement text. The hash on an existing
+    link is refreshed only when the Stage 4 manifest was generated from the
+    current requirements; otherwise a changed requirement would silently
+    look up to date. The sync step never deletes links, so orphans are
+    reported instead of hidden.
+
+2.6 Missing tests workbook
+    Difficulty: the spec wants every testable requirement to have a planned
+    test, but tests/test_cases.xlsx does not exist until Stage 8.
+    Decision: this is an ERROR if the workbook exists and a requirement has
+    no test, but only a WARNING when the workbook is absent. Stage 5 therefore
+    ends WARNING, and the matrix shows "pending (Stage 10)" for test results.
+
+2.7 MATLAB syntax error in the report writer
+    Error: first full run failed at write_stage5_outputs.m line 94,
+    column 109.
+    Cause: a string was split over two lines with "+" at the start of the
+    second line and no "..." continuation, which MATLAB does not accept.
+    Fix: put the whole string on one line. Re-ran: Stage 5 WARNING.
+    Lesson: keep long literal strings on one line or use "..." properly.
+
+2.8 "Is MATLAB interrupting the command?" (false alarm)
+    Question: a command appeared to be failing and MATLAB was suspected.
+    Finding: nothing was failing. The command in question only wrote files
+    and did not call MATLAB. The MATLAB processes visible were the
+    interactive desktop session and the VS Code language-server MATLAB;
+    earlier `matlab -batch` runs had coexisted with them without trouble.
+    The real failure was the syntax error in 2.7, found on the first run.
+    Lesson: read the actual error output before blaming the environment.
+
+2.9 Proving the validator can fail
+    A green result only matters if the check can go red. On a scratch copy
+    of the model folder I removed one link and altered another link's
+    recorded hash. The validator reported required_elements_linked and
+    no_stale_links as failed. The real links were not touched, and the
+    scratch copy was deleted.
+    Also confirmed idempotence: a second run created 0 links.
+
+
+3. STAGE 6 - AUTOSAR CLASSIC CONFIGURATION
+--------------------------------------------------------------------
+
+3.1 Model had to be mapped before any AUTOSAR property could be read
+    Error: "AUTOSAR model 'iacc_dtc_manager' is not mapped to an AUTOSAR
+    software component" from getAUTOSARProperties, right after setting
+    SystemTargetFile to autosar.tlc.
+    Fix: call autosar.api.create(model, 'default') after switching the
+    target. It creates the component, ports, interfaces, runnables and timing
+    event from the model's root ports. Explicit mapInport/mapOutport/
+    mapFunction calls then confirm the names from the spec.
+
+3.2 Guessing AUTOSAR property API names
+    Error: category names such as 'AUTOSARSoftwareComponent' were rejected.
+    The error message listed the valid ones (AtomicComponent, Runnable,
+    DataReceiverPort, DataSenderPort, SenderReceiverInterface, TimingEvent).
+    Also: getInport/getOutport return up to three outputs, validateModel has
+    none (it only prints or throws), and the schema version is a model
+    parameter (AutosarSchemaVersion), not an arProps property.
+    Fix: probed each call in scratch scripts and read the error text/help
+    before writing the real code.
+
+3.3 Calibration parameters were silently inlined
+    Error: "Unable to get parameter mapping ... parameter mapping does not
+    exist" for both dictionary parameters, even after updating the diagram.
+    Cause: mapParameter only handles model-workspace parameters; the
+    Simulink.Parameter objects in the data dictionary use storage class
+    Auto and were inlined as constants, so ARXML had no calibration data.
+    Tried: DefaultParameterBehavior=Tunable (no effect on mapping), a plain
+    AUTOSAR.Parameter (no effect), custom storage class CalPrm (build failed:
+    "InterfacePath: UNDEFINED").
+    Fix: AUTOSAR.Parameter with StorageClass Custom and
+    CustomStorageClass InternalCalPrm. The ARXML then contains
+    PARAMETER-DATA-PROTOTYPEs with SW-CALIBRATION-ACCESS READ-WRITE and the
+    initial values (2 and 5). The converter lives in build_autosar_model.m.
+
+3.4 Do not modify the Stage 4 model in place
+    Decision: Stage 4 regenerates its folder and its hash/manifest prove it
+    matches the requirements, so Stage 6 writes a derived copy to
+    model/autosar/<same folder name>/. The model keeps its name so SIDs and
+    Stage 5 links stay valid (links were re-validated on the copy: 37 OK).
+    Consequence: both folders contain a model with the same name, so only one
+    may be on the MATLAB path / loaded at a time. The code closes all models
+    and uses addpath/onCleanup; documented in model/generated/README.md.
+
+3.5 False "elements lost" failure
+    Error: stage4_elements_preserved reported states, transitions and
+    dictionary parameters as lost.
+    Cause: the check compared manifest paths with getfullname, but those
+    entries have descriptive paths ("...|state:VALID", "dictionary:...").
+    Fix: resolve every element by SID; compare paths only for block kinds;
+    check parameters by their dictionary entry.
+
+3.6 fileparts truncated the folder name at a dot
+    Bug: the output folder became iacc_dtc_manager_v0.1 instead of
+    iacc_dtc_manager_v0.1.0_60f91f56 because fileparts treats ".0_60f91f56"
+    as a file extension.
+    Fix: rebuild the leaf name as [name ext]. Found only by looking at the
+    produced folder, not by the check results.
+
+3.7 Build output and leftovers
+    slbuild writes slprj/*.slxc into the working directory. The ARXML build
+    runs in a temp folder and only the four .arxml files are copied to
+    autosar/arxml/stage6/; the temp folder is deleted. Superseded run logs
+    from failed/negative runs were deleted before committing.
+
+3.8 Proving the stage can fail
+    Pointed the spec at a runnable that does not exist ("Wrong_Step"): Stage 6
+    failed with "Runnable 'Wrong_Step' does not exist". Spec restored and the
+    stage re-run to WARNING.
+
+3.9 Web search tool unavailable
+    The web search call returned HTTP 504, so the API was learned from
+    MATLAB help, error messages and experiments instead of documentation.
+
+
+4. STAGE 7 - CUSTOM MODEL ADVISOR CHECKS
+--------------------------------------------------------------------
+
+4.1 Custom check API had to be learned by probing
+    The documentation could not be searched, so a throwaway script in
+    /tmp/ma_probe was used first. Findings: sl_customization must register a
+    function returning a cell of ModelAdvisor.Check; the callback is set with
+    setCallbackFcn(@(system) cb(system,'id'),'None','StyleOne'); ModelAdvisor.run
+    needs an existing ReportPath, writes <ReportName>.html, and its CheckResult
+    objects have CheckID/Status but no ID property.
+
+4.2 A script named run.m cannot be called in batch
+    MATLAB's own run() function shadows it. The runner is therefore called
+    run_model_advisor_checks.m.
+
+4.3 Callbacks cannot receive shared data as arguments
+    Model Advisor calls each callback with only the system name. Expensive work
+    (fresh ARXML build, compiled data types, ARXML summary) is done once in the
+    runner and passed through setappdata(0,'RASP_MA_CONTEXT'). The results
+    container is a containers.Map (a handle), so results written inside the
+    callbacks are visible to the runner afterwards.
+
+4.4 Compiled data types were empty
+    SimulationCommand 'update' does not populate compiled port types. The
+    model is compiled with feval(model,[],[],[],'compile') and 'term' instead.
+
+4.5 Stage 6 helper closes every model
+    validate_autosar_config closes all models, which would break the open
+    Model Advisor session, so the codegen check calls
+    autosar.api.validateModel directly (output captured with evalc).
+
+4.6 Two models with the same name
+    model/generated and model/autosar both hold iacc_dtc_manager.slx. Only
+    one may be on the path or loaded at a time; the runner puts the AUTOSAR
+    folder on the path, closes everything before and after, and the temp
+    working folder keeps slprj/ out of the repo.
+
+4.7 "All arguments must be character vectors" (first run)
+    addpath/rmpath were given string arrays. Fixed with
+    addpath(char(strjoin(dirs, pathsep))) and char() on single paths.
+
+4.8 "Dot indexing is not supported for variables of this type"
+    ModelAdvisor.run returned a cell, not an object array, in this release.
+    A small asCell() helper accepts either form when reading the check status.
+
+4.9 Rollup struct mismatch
+    The first rollup assigned structs whose fields differed from the results
+    array. Replaced with an explicit struct(...) with the same fields in the
+    same order.
+
+4.10 Build reproducibility check failed on a good model
+    A fresh ARXML build never matches the committed bytes. Diffing a build
+    against the Stage 6 files showed only two differences: the
+    "XML source code generated on" header line and the element UUID
+    attributes. rasp_content_sha256 removes both before hashing; after that
+    all four files match, so the check still catches real content changes.
+
+4.11 Stateflow check flagged a transition with no requirement
+    Element iacc_dtc_manager:64:6 is the unlabeled default transition, which
+    is not in the generation manifest by design. Transitions without a source
+    are now skipped.
+
+4.12 Model dirty after build
+    slbuild marks the loaded model as modified, so closing printed a warning.
+    The model is closed without saving and its SHA-256 is compared before and
+    after the run (stage fails if it changed). It stayed identical.
+
+4.13 Proving the stage can fail
+    Changed the timing period in autosar_spec.json from 0.01 to 0.02:
+    Stage 7 FAILED on rasp.autosar.ports_runnables_match_spec. Spec restored
+    (git diff clean) and the stage re-run to WARNING.
+
+4.14 Leftovers
+    Logs of failed or negative runs and /tmp/ma_probe were deleted before the
+    commit; slprj/ and *.slxc remain gitignored.
+
+
+5. FINAL STATE
+--------------------------------------------------------------------
+
+Stage 4: WARNING (4 recorded modelling assumptions, 5/5 exit checks pass,
+         58 manifest elements covering REQ-DTC-002 and REQ-DTC-003).
+Stage 5: WARNING (37 links, 0 missing, 0 orphan, 0 broken, 0 stale; only
+         warning is that no planned tests exist yet).
+Stage 6: WARNING (11/11 checks pass; warning = 5 recorded spec assumptions;
+         6 ports, 2 runnables, 2 calibration parameters, 4 ARXML files).
+Stage 7: WARNING (22 checks in 10 groups, 21 pass, 0 fail; warning = tests/
+         test_cases.xlsx not supplied yet; no automatic fix applied).
+Commits: 007a05b (Stage 4), 9700bd5 (Stage 5), 8b9ce2f (Stage 6),
+         f2846c2 (Stage 7).
+Next:    Stage 8 - Test Input Validation.
+
+
+6. LESSONS FROM THESE STAGES
+--------------------------------------------------------------------
+
+- Test generated artifacts in a fresh MATLAB session, from another folder.
+- Anything resolved "through the MATLAB path" (data dictionary, requirement
+  set) must be added to the path by every stage that opens the model.
+- Verify unfamiliar MATLAB APIs with throwaway scripts before building on them.
+- Turn missing information into explicit assumptions and warnings, not guesses.
+- Make negative tests: show that the validator fails when it should.
+- Read the real error output before suspecting the environment.
+- Probe AUTOSAR/other unfamiliar APIs with error messages and scratch scripts.
+- Check produced folder and file names, not only the check results.
+- Build outputs contain timestamps and UUIDs; compare content, not raw bytes.
+- Frameworks that call your code with fixed arguments need shared state set up
+  beforehand (appdata plus handle objects), not extra parameters.
+- Run the first real result through and read every failing finding: two of
+  the three failures in Stage 7 were wrong checks, not wrong models.

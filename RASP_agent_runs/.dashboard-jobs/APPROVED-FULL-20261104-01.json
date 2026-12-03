@@ -1,0 +1,17 @@
+{
+  "runId": "APPROVED-FULL-20261104-01",
+  "mode": "run",
+  "workerStatus": "SUCCEEDED",
+  "startedAt": "2026-11-04T06:37:09.053Z",
+  "planId": "f27c38d186002060a4b56571f5154b128b6b969d68c27141",
+  "planFingerprint": "ba97692b7a59a4eda70ad853ee240f5842c77de7f91df36bd16a712b0b2249a7",
+  "approval": {
+    "decision": "EXECUTE_ISOLATED_ONLY",
+    "reviewer": "Operator",
+    "note": "User authorized new isolated full Stages 0–13 pilot regression on 2026-11-04 to verify InitEvent mapping and warning filtering; no promotion or corrections.",
+    "approvedAt": "2026-11-04T06:37:09.042Z"
+  },
+  "bindingFile": "/home/saijaz/Desktop/Agent/RASP_agent_runs/.dashboard-plans/bindings/APPROVED-FULL-20261104-01.json",
+  "exitCode": 0,
+  "finishedAt": "2026-11-04T06:56:18.043Z"
+}

@@ -1,0 +1,8 @@
+{
+  "name": "rasp-local-orchestration",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {"start": "node server.mjs", "test": "node --test server.test.mjs stage-output.test.mjs change-plan.test.mjs source-binding.test.mjs execution-plan.test.mjs fresh-impact.test.mjs"},
+  "engines": {"node": ">=18"}
+}

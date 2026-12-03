@@ -1,0 +1,285 @@
+RASP PIPELINE BUILD LOG — ERRORS, DIFFICULTIES, AND FIXES
+Covers Stage 0 through Stage 3 implementation (2026-10-13 to 2026-10-15)
+==========================================================================
+
+This file is a retrospective of everything that went wrong (or was simply
+surprising) while building the RASP pipeline, and exactly how each issue was
+diagnosed and resolved. Kept outside the repo so it doesn't get mixed into
+the project's own tracked history/reports.
+
+
+1. ENVIRONMENT / WORKSPACE SURPRISES (before Stage 0 implementation)
+--------------------------------------------------------------------
+
+1.1 No live MATLAB/Simulink MCP tool access
+    Difficulty: the simulink-agentic-toolkit appeared fully installed
+    (toolkit files under ~/.matlab/agentic-toolkits/, configured for
+    MATLAB R2024b), but no MATLAB tools (model_edit, model_read,
+    evaluate_matlab_code, etc.) were actually available in the chat session.
+    Diagnosis: checked ~/.config/Code/User/mcp.json directly — it only had
+    the GitHub MCP server registered, no MATLAB server entry. Also checked
+    for a workspace-level .vscode/mcp.json (didn't exist) and per-profile
+    overrides (none found either).
+    Fix / workaround: rather than wait on MCP reconnection, confirmed a
+    plain `matlab` CLI binary was on PATH and that `matlab -batch "..."`
+    works headlessly from a normal terminal. Used that for every stage
+    instead of the agentic toolkit's MCP tools. This turned out to be
+    reliable and let me actually execute and verify every script, not just
+    author them for the user to run later.
+
+1.2 Files appeared to have vanished between sessions
+    Difficulty: at the start of the Stage 0 "implementation" turn,
+    requirements.txt and the whole simulink-agentic-toolkit/ directory were
+    missing from the workspace root (confirmed independently via list_dir,
+    read_file, file_search, AND a live terminal `ls` — not a caching
+    artifact). The two .mltbx files were also gone. This looked like
+    accidental/destructive data loss.
+    Diagnosis: searched VS Code's local file History
+    (~/.config/Code/User/History/) by grepping for a unique string from the
+    requirements file's content. Found history entries with "moved.source"
+    metadata showing the real sequence of events: the files had been moved
+    INTO a folder named RASP/ (which already held Script.md), not deleted.
+    The two .mltbx files were the only things genuinely gone.
+    Resolution: confirmed this with the user before proceeding — asked
+    whether RASP/ should become the real project root (it did). Lesson:
+    when files appear to disappear, check local history / git before
+    assuming deletion and before recreating anything from memory.
+
+
+2. STAGE 0 — PROJECT INITIALIZATION
+--------------------------------------------------------------------
+
+2.1 Embedded git repository inside simulink-agentic-toolkit/
+    Error: `git add -A` printed "warning: adding embedded git repository:
+    simulink-agentic-toolkit" and staged the whole folder as a single
+    dangling gitlink entry (one line, not its ~300 files).
+    Difficulty: removing the nested .git folder and re-running `git add -A`
+    did NOT fix it — the stale gitlink stayed in the index silently (no
+    warning the second time), now just showing as a plain "new file" in
+    `git status`, which was misleading.
+    Fix: had to explicitly drop the stale index entry first —
+    `git rm -r --cached -f simulink-agentic-toolkit` (a plain `git rm
+    --cached` without -f refused, saying the staged content differed from
+    both the working tree and HEAD) — and only then re-run `git add -A`,
+    which correctly picked up all ~300 real files individually.
+    Before doing this destructively, verified the nested repo was a clean,
+    unmodified, tagged clone of the public
+    https://github.com/matlab/simulink-agentic-toolkit (checked `git
+    remote -v`, `git status --short`, `git log --oneline -5`) so flattening
+    it would not lose anything irreplaceable.
+
+2.2 MATLAB Project default naming
+    Not an error, but worth noting: `matlab.project.createProject()`
+    created a shortcut file named "Blank_project.prj" regardless of the
+    folder name. Renamed it to "RASP.prj" with `git mv` and re-opened the
+    project afterward to confirm the rename didn't break anything (it
+    didn't — the real project definition lives in resources/project/, the
+    .prj file is just a clickable marker).
+
+2.3 Silent logic bug in the Stage 0 validator
+    Error: `validate_stage0.m` printed a report where all 4 individual exit
+    criteria said PASS, but the "Overall Status" line said FAILED.
+    Root cause: `overallPass = all(strcmp({results.status}, "PASS"))` —
+    `results.status` values were MATLAB *string* type (double-quoted), and
+    `strcmp` against a cell array built from string-typed elements did not
+    reliably match "PASS", so the aggregate always evaluated false even
+    though every individual element really was "PASS".
+    Fix: replaced with `all([results.status] == "PASS")` — concatenate into
+    a plain string array first, then use string equality instead of
+    strcmp+cellstr.
+    How it was caught: only by actually running the script and reading the
+    generated report, not by reading the code. Confirmed the fix by also
+    forcing a real failure (temporarily moving pipeline_config.json out of
+    the way) and checking the report correctly said FAILED with the right
+    reason, then restoring the file and confirming PASSED again.
+
+
+3. STAGE 1 — REQUIREMENTS INGESTION
+--------------------------------------------------------------------
+
+3.1 No blocking errors on first write. The only "gap" found afterward
+    (during Stage 2 prep) was that Stage 1 recorded its source hash only
+    inside a prose markdown report, with no structured/machine-readable
+    copy — fine for a human, bad for Stage 2 to depend on. Fixed by adding
+    a requirements_manifest.json output (sourceHash, sourceRevision,
+    parserVersion, requirementCount) alongside the existing report.
+
+3.2 (Found much later, during the Stage 3 gate resolution rework)
+    Error: after reworking the parser to exclude one block from the
+    requirement set (shrinking the output from 3 rows to 2), the Stage 1
+    exit criterion "normalized file passes schema validation" failed
+    unexpectedly even though the script "looked" correct.
+    Diagnosis: read the actual .xlsx back with readtable() instead of
+    trusting the script's own self-check, and found 3 rows, not 2 — with
+    one row duplicated. Root cause: MATLAB's `writetable(t, path.xlsx)`,
+    when the target file already exists, only overwrites the cells it
+    writes; it does not truncate/clear the worksheet first. Since the new
+    table had fewer rows than the previous run, the old trailing row was
+    left behind untouched.
+    Fix: `if isfile(xlsxPath); delete(xlsxPath); end` immediately before
+    every `writetable(...)` call that could shrink the row count. Re-ran
+    and confirmed exactly 2 rows via an independent readtable() check.
+
+
+4. STAGE 2 — SIMULINK REQUIREMENTS (.slreqx) CREATION
+--------------------------------------------------------------------
+
+Before writing any real code, the actual Simulink Requirements (slreq) API
+was explored live in MATLAB (temp scratch scripts, not part of the repo),
+because several assumptions about it turned out to be wrong. Guessing
+wrong here would have produced code that looked fine but silently did the
+wrong thing, or crashed with obscure errors — which is exactly what
+happened a few times during that exploration:
+
+4.1 Error: `slreq.new(fullfile(tmpDir, 'scratch'))` failed with
+    "Requirement Set name scratch is reserved and can not be used."
+    Difficulty: unclear why a plain word like "scratch" would be reserved;
+    no further explanation given by MATLAB.
+    Fix: switched to a unique, randomly-suffixed scratch name
+    ("scratch_<random>") for all exploratory tests — never hit the problem
+    again. Root cause was never fully identified, just avoided.
+
+4.2 Wrong guess: assumed there was a separate "CustomId" property distinct
+    from the internal auto-generated Id. There is not — `Id` itself is the
+    user-facing, settable, stable identifier (`add(rs, "id", "REQ-X-001",
+    ...)` sets it directly at creation time). Found by inspecting
+    `properties(itm)` on a live object instead of guessing from memory.
+
+4.3 Wrong guess: tried `itm.Keyword = "..."` (singular) — the real property
+    is `Keywords` (plural). Again found via `properties(itm)`.
+
+4.4 Wrong guess: assumed the `Type` property on a requirement accepted any
+    descriptive string (e.g. "diagnostic", "interface"). It is actually a
+    CLOSED 3-value enum: "Functional" (default) | "Informational" |
+    "Container". Confirmed by deliberately probing about 8 candidate
+    strings and recording which were accepted/rejected — only "Container"
+    and "Informational" worked, everything else (including plausible ones
+    like "Interface" and "NonFunctional") raised "Unable to find specified
+    requirement type ...".
+
+4.5 Wrong guess, twice in a row: for storing extra fields not natively
+    supported by slreq.Requirement (Priority, SafetyLevel, etc.):
+      - First guess: `addCustomAttribute(rs, "Name", "String")` — wrong
+        function name entirely ("Undefined function 'addCustomAttribute'").
+      - Second guess, after finding the real function name (`addAttribute`
+        via `methods(rs)`): assumed its type argument was a data type like
+        "String" — wrong again. The error message was explicit about the
+        real options: "Edit, Checkbox, Combobox, and DateTime" (these are
+        UI WIDGET types, not data types).
+      - Also wrongly assumed custom attributes would appear as ordinary
+        dynamic properties (`req.AttrName`) or inside a `req.CustomAttributes`
+        sub-struct — neither exists. The real mechanism is the dedicated
+        `setAttribute(req, "Name", value)` / `getAttribute(req, "Name")`
+        functions, found by reading the full "Object Functions" list in
+        `help slreq.Requirement`.
+    None of these were silent failures — each wrong guess produced a clear
+    MATLAB error — but it took four separate wrong guesses before landing
+    on the correct, working API shape.
+
+4.6 Real bug in the actual (non-exploratory) Stage 2 script:
+    Error: `getAttribute(item, "SomeAttr")` raised "Dot indexing is not
+    supported for variables of this type", with a stack trace going
+    through internal functions (slreq.data.ReqData/getCustomAttributeRegistries,
+    ReqLinkBase/getAttributeRegistry, ReqLinkBase/hasRegisteredAttribute).
+    Difficulty: this contradicted earlier exploratory testing, where the
+    exact same getAttribute() call on a freshly reopened file worked fine.
+    The only difference was HOW the item handle was obtained: the earlier
+    (working) test used `find(rs, "Id", "REQ-X-001")` — a single-result
+    lookup by Id. The failing real script instead did a bulk
+    `find(rs, "Type", "Requirement")` returning an array of items, then
+    looped over them with `items(i)` before calling getAttribute.
+    Fix: stopped indexing into the bulk-found array before calling
+    getAttribute/setAttribute. Instead, re-fetch each item individually by
+    Id (`find(rs, "Id", char(theId))`) right before touching its
+    attributes. Never failed again after that change. Root cause (why bulk
+    array indexing specifically breaks the attribute registry lookup) was
+    not fully understood — treated as a MATLAB/toolbox quirk to work
+    around, not something to chase further.
+
+4.7 Harmless but recurring noise: every single slreq.new/slreq.open call on
+    this machine printed two warnings — "Failed to register requirement
+    link type intland_codebeamer_rmi" and "...codebeamer_rmi" — unresolved
+    name errors for linktypes.*. These come from a leftover Codebeamer
+    plugin link-type registration somewhere in this MATLAB installation's
+    preferences, unrelated to anything in this project. Confirmed they
+    never affected the actual save/reopen/attribute operations, so they
+    were simply expected and ignored rather than "fixed".
+
+4.8 Git LFS gap found after Stage 2's first real commit: `.slreqx` had not
+    been added to the `*.slx / *.mdl / *.arxml / *.xlsx / *.mltbx` Git LFS
+    tracking list in .gitattributes, so the first committed .slreqx went in
+    as a normal (non-LFS) blob. Confirmed with the `file` command that
+    .slreqx is actually a zip/OOXML binary container, same family as the
+    other tracked types. Fixed by adding `*.slreqx` to .gitattributes and
+    re-staging the already-committed file (`git rm --cached` then
+    `git add` again) so the LFS filter applied retroactively, confirmed via
+    `git lfs ls-files`.
+
+
+5. STAGE 3 — REQUIREMENTS QUALITY AND CHANGE ANALYSIS
+--------------------------------------------------------------------
+
+5.1 Syntax error on first run:
+    Error: "Invalid expression. Check for missing multiplication operator,
+    missing or unbalanced delimiters..." pointing at a line that built a
+    literal JSON example string for the report, using backslash-escaped
+    quotes like `"...\"id\": \"REQ-DTC-001\"..."`.
+    Root cause: MATLAB double-quoted strings do not support C/JSON-style
+    backslash escapes. A literal double-quote inside a MATLAB string
+    literal must be written as two double-quotes (`""`), not `\"`.
+    Fix: rewrote the line using `""id"": ""REQ-DTC-001""` etc. Re-ran
+    cleanly afterward. Also grepped the whole file for any other `\"`
+    occurrences before re-running, to avoid finding the same bug twice.
+
+5.2 Runtime error building a baseline record:
+    Error: "Array dimensions of input '4' must match those of input '2'"
+    from a `struct('id', cellstr(currentIds), 'contentHash',
+    cellstr(contentHashes))` call.
+    Root cause: `currentIds` was a 1xN row vector (derived from
+    `{records.RequirementID}`), but `contentHashes` (and, separately,
+    `changeStatus` and `classification`) had been declared as Nx1 COLUMN
+    vectors via `strings(numel(records), 1)` — an orientation mismatch.
+    `struct()` requires matching dimensions across fields when building a
+    struct array from multiple non-scalar values; simple indexing
+    elsewhere in the script had been tolerant of the mismatch, which is
+    why it wasn't caught earlier.
+    Fix: changed all three declarations to row vectors
+    (`strings(1, numel(records))`), consistent with the row-vector shape
+    already used everywhere else in the script.
+
+5.3 Process difficulty, not a code bug: the analysis correctly found that
+    one requirement (REQ-DTC-001, "iACC DTC") had no shall/should/must
+    statement and no measurable acceptance criteria, which made the Stage 3
+    exit criteria genuinely fail. The difficulty here wasn't technical —
+    it would have been easy to make the checks pass by loosening the
+    heuristics or inventing an approval automatically. Instead, per the
+    pipeline's own design (requirement-interpretation calls need a human,
+    not silent pipeline resolution), the finding was surfaced to the user
+    with concrete options instead of being resolved unilaterally. The user
+    picked "exclude this block from the requirement set entirely," which
+    then required reworking Stage 1 (see section 3.2 above for the bug
+    that surfaced while doing that rework) and re-running Stages 2 and 3
+    to propagate the change end to end.
+
+
+6. RECURRING LESSONS ACROSS ALL STAGES
+--------------------------------------------------------------------
+
+- Always re-run scripts after writing them and read the actual generated
+  output (reports, reopened files, re-read spreadsheets) instead of trusting
+  that the code is correct by inspection. Every real bug in this log (2.3,
+  3.2, 4.6, 5.1, 5.2) was only caught this way, not by code review alone.
+- When a MATLAB API is unfamiliar (slreq in particular), verify exact
+  property/function names and accepted values empirically with small
+  throwaway scripts before writing the real implementation, rather than
+  relying on memory/documentation summaries.
+- When something destructive-looking is found unexpectedly (missing files,
+  embedded git repos), investigate with read-only tools (file history, git
+  log/status/remote) before assuming data loss and before taking any
+  destructive-looking corrective action.
+- When a generated artifact can shrink between runs (fewer rows/items than
+  before), explicitly clear/delete the old file first — don't assume a
+  "write" API truncates for you.
+- When an automated check finds a genuine content/requirements-quality
+  issue, surface it as a decision for the human rather than quietly
+  resolving it, especially where the pipeline's own design says so.
